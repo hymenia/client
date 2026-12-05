@@ -697,7 +697,7 @@
           {#if $auth.user?.email_verified === false}
             <span class="inline-notice">
               Your email isn't verified
-              <button type="button" class="inline-notice-link" onclick={openSettings}>Verify now</button>
+              <button type="button" class="inline-notice-link" onclick={openSettings}>Re-send email</button>
             </span>
           {/if}
         </div>
