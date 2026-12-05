@@ -29,6 +29,49 @@
     font-weight: 600;
 }
 
+.msg-time {
+    margin-left: 2px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+}
+
+.msg-time-gutter {
+    position: absolute;
+    top: 2px;
+    left: -16px;
+    width: 42px;
+    color: var(--text-muted);
+    font-size: 0.65rem;
+    line-height: 1.4;
+    text-align: right;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.msg-grouped:hover .msg-time-gutter,
+.msg-grouped:focus-within .msg-time-gutter,
+.msg-grouped.msg-tapped .msg-time-gutter {
+    opacity: 1;
+}
+
+.msg-day-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 10px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.msg-day-divider::before,
+.msg-day-divider::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--line-soft);
+}
+
 .msg-app-badge {
     font-size: 10px;
     font-weight: 600;

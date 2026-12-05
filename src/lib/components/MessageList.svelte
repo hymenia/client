@@ -74,6 +74,39 @@
     return `${API_HOST}/api/avatar/${encodeURIComponent(username)}?v=${avatarVersion}`;
   }
 
+  function formatMessageTime(value) {
+    const date = new Date(value);
+    if (!value || !Number.isFinite(date.getTime())) return null;
+    return {
+      datetime: date.toISOString(),
+      label: date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      full: date.toLocaleString()
+    };
+  }
+
+  function formatMessageDay(value, previousValue) {
+    const date = new Date(value);
+    if (!value || !Number.isFinite(date.getTime())) return null;
+
+    const dayKey = (value) => {
+      const current = new Date(value);
+      return `${current.getFullYear()}-${current.getMonth()}-${current.getDate()}`;
+    };
+    if (previousValue && dayKey(value) === dayKey(previousValue)) return null;
+
+    const today = new Date();
+    if (dayKey(value) === dayKey(today)) return 'Today';
+    today.setDate(today.getDate() - 1);
+    if (dayKey(value) === dayKey(today)) return 'Yesterday';
+
+    return date.toLocaleDateString([], {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      ...(date.getFullYear() !== new Date().getFullYear() && { year: 'numeric' })
+    });
+  }
+
   function showContextMenu(event, message) {
     if (!message.id) return;
     event.preventDefault();
@@ -354,11 +387,20 @@ async function openAttachment(attachment) {
   <div class="list" bind:this={box} onscroll={onScroll}>
     {#each msgs as m, i (m.id || m.tempId || m.timestamp)}
       {@const grouped = isGroupedMessage(msgs[i - 1], m)}
+      {@const time = formatMessageTime(m.createdAt)}
+      {@const dayLabel = formatMessageDay(m.createdAt, msgs[i - 1]?.createdAt)}
+      {#if dayLabel}
+        <div class="msg-day-divider" role="separator" aria-label={dayLabel}><span>{dayLabel}</span></div>
+      {/if}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <div class="msg" class:msg-grouped={grouped} class:msg-tapped={tappedId === m.id} role="group" tabindex="0" onclick={(event) => toggleTapped(event, m)} oncontextmenu={(event) => showContextMenu(event, m)} onkeydown={(event) => showKeyboardMenu(event, m)} onpointerdown={(event) => startLongPress(event, m)} onpointermove={moveLongPress} onpointerup={cancelLongPress} onpointercancel={cancelLongPress} onpointerleave={cancelLongPress} onclickcapture={handleMessageClickCapture}>
         {#if grouped}
-          <div class="msg-avatar-spacer" aria-hidden="true"></div>
+          <div class="msg-avatar-spacer">
+            {#if time}
+              <time class="msg-time-gutter" datetime={time.datetime} title={time.full}>{time.label}</time>
+            {/if}
+          </div>
         {:else}
           <button type="button" class="msg-avatar-button" onclick={() => onProfileClick?.(m.sender)}>
             <img src={avatarSrc(m.sender, m.senderAvatarUrl)} alt={m.senderDisplayName || m.sender} class="msg-avatar" />
@@ -381,6 +423,7 @@ async function openAttachment(attachment) {
             <div class="msg-header">
               <span class="msg-sender" title={m.sender}>{m.senderDisplayName || m.sender}</span>
               {#if m.senderIsApp}<span class="msg-app-badge">APP</span>{/if}
+              {#if time}<time class="msg-time" datetime={time.datetime} title={time.full}>{time.label}</time>{/if}
             </div>
           {/if}
           {#if editing?.id === m.id}
