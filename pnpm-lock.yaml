@@ -170,8 +170,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@lucide/svelte':
-        specifier: ^1.61.0
-        version: 1.61.0(svelte@5.57.0)
+        specifier: ^1.86.0
+        version: 1.86.0(svelte@5.57.0)
       '@simplewebauthn/browser':
         specifier: ^14.0.0
         version: 14.0.0
@@ -179,8 +179,8 @@ importers:
         specifier: ^17.0.3
         version: 17.0.3
       altcha:
-        specifier: ^3.5.0
-        version: 3.5.0
+        specifier: 3.6.0
+        version: 3.6.0
       emoji-picker-element:
         specifier: ^1.29.1
         version: 1.29.1
@@ -237,8 +237,8 @@ packages:
   '@livekit/protocol@1.52.1':
     resolution: {integrity: sha512-X8DxKlNbzk6Lh+v630+mjdFHSotdAFwIyzxSRSUql2DbTxCnlpa7JsvFGc6Na3mXiex2OFh0iiQtWwOBP0rIYA==}
 
-  '@lucide/svelte@1.61.0':
-    resolution: {integrity: sha512-Vwj4ADoKgVogLFpEbXv2PS2hh2fj+aAqPuiNydI88Zkyb1l7veL4fXgRrOX3tgpESHhIGneNkSSYhHupvCBshg==}
+  '@lucide/svelte@1.86.0':
+    resolution: {integrity: sha512-KZglYEFjY/KAFOSN9V/cGLKKRWCNDFoQIKgxiPUGy0Qw1adu3OG10aj8f2z5b9tQHu/Sx/YtZNOjXLwN63k9xQ==}
     peerDependencies:
       svelte: ^5
 
@@ -406,8 +406,8 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  altcha@3.5.0:
-    resolution: {integrity: sha512-wBXNK1bBeWs/XTOZiyE3JQvRNECgFKYEJqcPxFW7tFd7ErG62yQmMlRasygZrza3zyNTTuon3BfMF/PcBcepcw==}
+  altcha@3.6.0:
+    resolution: {integrity: sha512-Q219oO6EbpXm6yZv5E1aprDaiYea76tQFTc/IqlzRgdCyWhyGPR5x/PcEeOyp2fR8sCMON/FTnhwb9tjVYmpAA==}
 
   aria-query@5.3.1:
     resolution: {integrity: sha512-Z/ZeOgVl7bcSYZ/u/rh0fOpvEpq//LZmdbkXyc7syVzjPAhfOa9ebsdTSjEBDU4vs5nC98Kfduj1uFo0qyET3g==}
@@ -754,7 +754,7 @@ snapshots:
     dependencies:
       '@bufbuild/protobuf': 1.10.1
 
-  '@lucide/svelte@1.61.0(svelte@5.57.0)':
+  '@lucide/svelte@1.86.0(svelte@5.57.0)':
     dependencies:
       svelte: 5.57.0
 
@@ -865,7 +865,7 @@ snapshots:
 
   acorn@8.18.0: {}
 
-  altcha@3.5.0:
+  altcha@3.6.0:
     dependencies:
       hash-wasm: 4.12.0
 
