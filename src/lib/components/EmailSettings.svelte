@@ -101,7 +101,7 @@
       {:else if email}
         <div class="unverified-status">
           <CircleAlert size={16} />
-          <span>Not verified yet</span>
+          <span>Not verified yet, check your inbox (and spam folder)</span>
         </div>
       {/if}
 
