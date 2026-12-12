@@ -5,13 +5,25 @@ function authHeaders(token, json = false) {
   return headers;
 }
 
+function mapProfile(profile) {
+  return {
+    ...profile,
+    display_name: profile.displayName,
+    avatar_url: profile.avatarUrl,
+    global_roles: profile.globalRoles,
+    email_verified: profile.emailVerified
+  };
+}
+
 export async function fetchProfile(token) {
   try {
     const res = await fetch(`${API_HOST}/api/account/profile`, {
       headers: authHeaders(token)
     });
     if (!res.ok) return null;
-    return await res.json();
+    const data = await res.json();
+    const profile = data.profile;
+    return profile ? mapProfile(profile) : null;
   } catch (e) {
     console.warn('Failed to fetch profile', e);
     return null;
@@ -27,7 +39,7 @@ export async function updateProfile(token, displayName, bio) {
     });
     const data = await res.json();
     if (!res.ok) return { ok: false, error: data.error || 'Failed to update profile' };
-    return { ok: true, data };
+    return { ok: true, data: mapProfile(data.profile) };
   } catch (e) {
     return { ok: false, error: 'Could not reach server' };
   }

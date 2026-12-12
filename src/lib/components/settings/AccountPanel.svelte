@@ -8,6 +8,8 @@
       uploadAvatar
   } from '$lib/profile.js';
   import { auth } from '$lib/stores.js';
+  import { presenceClass } from '$lib/presence.js';
+  import { presenceByActor, selfActorId } from '$lib/stores.js';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Upload from '@lucide/svelte/icons/upload';
   import { onMount } from 'svelte';
@@ -157,7 +159,12 @@
   <div class="setting-block">
     <h3>Profile picture</h3>
     <div class="avatar-row">
-      <img src={avatarSrc($auth.user?.username, true)} alt="your avatar" class="avatar-preview" />
+      <img
+        src={avatarSrc($auth.user?.username, true)}
+        alt="your avatar"
+        class={`avatar-preview ${presenceClass($selfActorId, $presenceByActor)}`}
+        title={$presenceByActor[$selfActorId]?.status || ''}
+      />
       <div class="avatar-actions">
         <label class="theme-btn avatar-upload-label">
           <Upload size={14} /> Upload photo

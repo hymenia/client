@@ -27,13 +27,13 @@
     error = '';
     profile = null;
     try {
-      const res = await fetch(`${API_HOST}/api/profile/${encodeURIComponent(name)}`);
+      const res = await fetch(`${API_HOST}/api/users/${encodeURIComponent(name)}`);
       const data = await res.json();
       if (!res.ok) {
         error = data.error || 'Could not load profile';
         return;
       }
-      profile = data;
+      profile = data.user;
     } catch (e) {
       error = 'Could not reach server';
     } finally {

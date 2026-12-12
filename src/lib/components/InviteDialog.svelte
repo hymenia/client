@@ -6,11 +6,10 @@ import Copy from '@lucide/svelte/icons/copy';
 import Trash2 from '@lucide/svelte/icons/trash-2';
 import UserPlus from '@lucide/svelte/icons/user-plus';
 
-  let { show = $bindable(), spaceId = undefined, spaceRole = undefined } = $props();
+  let { show = $bindable(), spaceId = undefined } = $props();
 
   let inviteLinks = $state([]);
   let inviteErr = $state('');
-  let inviteRole = $state('member');
   let inviteMaxUses = $state('');
   let inviteExpiresHours = $state('');
   let inviteCopiedId = $state(null);
@@ -27,10 +26,18 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
   async function loadInvites() {
     if (!spaceId) return;
     try {
-      const res = await fetch(`${API_HOST}/api/spaces/${spaceId}/invites`, {
+      const res = await fetch(`${API_HOST}/api/invites?spaceId=${encodeURIComponent(spaceId)}`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
-      if (res.ok) inviteLinks = await res.json();
+      const data = await res.json();
+      if (res.ok) {
+        const codes = new Map(inviteLinks.map((invite) => [invite.id, invite.code]));
+        inviteLinks = (data.invites || [])
+          .filter((invite) => !invite.revokedAt)
+          .map((invite) => ({ ...invite, code: codes.get(invite.id) || null }));
+      } else {
+        inviteErr = data.error || 'Could not load invites';
+      }
     } catch (e) {
       console.error('failed to load invites', e);
     }
@@ -41,7 +48,9 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
       const res = await fetch(`${API_HOST}/api/apps`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
-      if (res.ok) apps = await res.json();
+      const data = await res.json();
+      if (res.ok) apps = data.apps || [];
+      else addAppErr = data.error || 'Apps are not available on this server';
     } catch (e) {
       console.error('failed to load apps', e);
     }
@@ -59,12 +68,14 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
 
   async function createInvite() {
     inviteErr = '';
-    const body = { role: inviteRole };
+    const body = { spaceId };
     if (inviteMaxUses) body.maxUses = Number(inviteMaxUses);
-    if (inviteExpiresHours) body.expiresInHours = Number(inviteExpiresHours);
+    if (inviteExpiresHours) {
+      body.expiresAt = new Date(Date.now() + Number(inviteExpiresHours) * 60 * 60 * 1000).toISOString();
+    }
 
     try {
-      const res = await fetch(`${API_HOST}/api/spaces/${spaceId}/invites`, {
+      const res = await fetch(`${API_HOST}/api/invites`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify(body)
@@ -76,7 +87,7 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
       }
       inviteMaxUses = '';
       inviteExpiresHours = '';
-      await loadInvites();
+      inviteLinks = [data.invite, ...inviteLinks.filter((invite) => invite.id !== data.invite.id)];
     } catch (e) {
       inviteErr = 'Could not reach server';
     }
@@ -84,10 +95,15 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
 
   async function revokeInvite(id) {
     try {
-      await fetch(`${API_HOST}/api/spaces/${spaceId}/invites/${id}`, {
+      const res = await fetch(`${API_HOST}/api/invites/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
+      if (!res.ok) {
+        const data = await res.json();
+        inviteErr = data.error || 'Could not revoke invite';
+        return;
+      }
       await loadInvites();
     } catch (e) {
       console.error('failed to revoke invite', e);
@@ -95,6 +111,7 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
   }
 
   async function copyInviteLink(inv) {
+    if (!inv.code) return;
     try {
       await navigator.clipboard.writeText(inviteUrl(inv.code));
       inviteCopiedId = inv.id;
@@ -137,12 +154,6 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
           <p class="invite-subtitle">Anyone with the link can join this space.</p>
 
           <form class="invite-create-row" onsubmit={(e) => { e.preventDefault(); createInvite(); }}>
-            <select bind:value={inviteRole}>
-              <option value="member">Member</option>
-              {#if spaceRole === 'owner'}
-                <option value="admin">Admin</option>
-              {/if}
-            </select>
             <input type="number" min="1" bind:value={inviteMaxUses} placeholder="Max uses (optional)" />
             <input type="number" min="1" bind:value={inviteExpiresHours} placeholder="Expires in hours (optional)" />
             <button type="submit" class="theme-btn">Create link</button>
@@ -154,11 +165,11 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
           <div class="invite-list">
             {#each inviteLinks as inv (inv.id)}
               <div class="invite-row">
-                <span class="invite-code">{inviteUrl(inv.code)}</span>
+                <span class="invite-code">{inv.code ? inviteUrl(inv.code) : 'Code unavailable. Create a new invite link'}</span>
                 <span class="invite-meta">
-                  {inv.role}{#if inv.max_uses} | {inv.uses_count}/{inv.max_uses} uses{/if}{#if inv.expires_at} | expires {new Date(inv.expires_at).toLocaleString()}{/if}
+                  {#if inv.maxUses}{inv.usesCount}/{inv.maxUses} uses{/if}{#if inv.expiresAt} | expires {new Date(inv.expiresAt).toLocaleString()}{/if}
                 </span>
-                <button type="button" class="theme-btn" onclick={() => copyInviteLink(inv)}>
+                <button type="button" class="theme-btn" onclick={() => copyInviteLink(inv)} disabled={!inv.code}>
                   <Copy size={14} /> {inviteCopiedId === inv.id ? 'Copied!' : 'Copy'}
                 </button>
                 <button type="button" class="theme-btn delete-btn icon-btn" onclick={() => revokeInvite(inv.id)}>

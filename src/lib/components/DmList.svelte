@@ -1,5 +1,7 @@
 <script>
   import { API_HOST } from '$lib/config.js';
+  import { presenceClass } from '$lib/presence.js';
+  import { presenceByActor } from '$lib/stores.js';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
@@ -50,7 +52,12 @@
           class:active={dm.id === activeId}
           onclick={() => onOpen?.(dm)}
         >
-          <img src={avatar(dm)} alt="" class="dm-avatar" />
+          <img
+            src={avatar(dm)}
+            alt=""
+            class={`dm-avatar ${presenceClass(dm.actorId || dm.id, $presenceByActor)}`}
+            title={$presenceByActor[dm.actorId || dm.id]?.status || ''}
+          />
           <span>{dm.display_name || dm.username}</span>
         </button>
       </li>

@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { auth } from '$lib/stores.js';
   import { API_HOST } from '$lib/config.js';
 
   let token = $derived($page.url.searchParams.get('token'));
@@ -16,22 +15,16 @@
     verifying = true;
     error = '';
     try {
-      const res = await fetch(`${API_HOST}/api/account/email/verify`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
-        body: JSON.stringify({ token })
-      });
+      const res = await fetch(
+        `${API_HOST}/api/auth/verify-email?token=${encodeURIComponent(token)}`
+      );
       const data = await res.json();
       if (!res.ok) {
         error = data.error || 'Verification failed';
         return;
       }
       success = true;
-      auth.update((cur) => ({
-        ...cur,
-        user: cur.user ? { ...cur.user, email_verified: true } : cur.user
-      }));
-      setTimeout(() => goto('/'), 2000);
+      setTimeout(() => goto('/login'), 2000);
     } catch (e) {
       error = 'Could not reach server';
     } finally {
@@ -40,10 +33,6 @@
   }
 
   onMount(() => {
-    if (!$auth.token) {
-      goto('/login');
-      return;
-    }
     loading = false;
     if (token) {
       verifyEmail();

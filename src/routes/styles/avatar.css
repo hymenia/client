@@ -53,3 +53,22 @@
   height: 26px;
   flex: 0 0 26px;
 }
+.presence-online,
+.presence-inactive,
+.presence-offline,
+.presence-focus {
+  outline: 1.5px solid var(--presence-outline);
+  outline-offset: 1px;
+}
+.presence-online {
+  --presence-outline: #3ba55c;
+}
+.presence-inactive {
+  --presence-outline: #faa61a;
+}
+.presence-offline {
+  --presence-outline: #747f8d;
+}
+.presence-focus {
+  --presence-outline: #42a0ed;
+}

@@ -1,5 +1,7 @@
 <script>
   import { API_HOST } from '$lib/config.js';
+  import { presenceClass } from '$lib/presence.js';
+  import { presenceByActor } from '$lib/stores.js';
 
   let { width, members = [], loading = false, error = '', onOpenProfile, onBack } = $props();
 
@@ -32,7 +34,12 @@
     {#each sorted as member (member.id)}
       <li>
         <button type="button" class="dm-item" onclick={() => onOpenProfile?.(member)}>
-          <img src={avatar(member)} alt="" class="dm-avatar" />
+          <img
+            src={avatar(member)}
+            alt=""
+            class={`dm-avatar ${presenceClass(member.actorId || member.id, $presenceByActor)}`}
+            title={$presenceByActor[member.actorId || member.id]?.status || ''}
+          />
           <span class="member-name">{member.display_name || member.username}</span>
           {#if member.is_bot}
             <span class="member-tag">app</span>

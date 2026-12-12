@@ -16,6 +16,8 @@ export const auth = writable(loadAuth());
 export const spaces = writable([]);
 export const chats = writable([]);
 export const messages = writable([]);
+export const presenceByActor = writable({});
+export const selfActorId = writable(null);
 
 auth.subscribe((value) => {
   if (typeof localStorage === 'undefined') return;

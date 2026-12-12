@@ -3,7 +3,8 @@
     import { API_HOST } from "$lib/config.js";
     import { copyText } from "$lib/contextMenu.svelte.js";
     import { renderMarkdown } from "$lib/md.js";
-    import { auth } from "$lib/stores.js";
+    import { presenceClass } from "$lib/presence.js";
+    import { auth, presenceByActor } from "$lib/stores.js";
     import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import ChevronUp from "@lucide/svelte/icons/chevron-up";
     import Copy from "@lucide/svelte/icons/copy";
@@ -443,7 +444,8 @@
                         <img
                             src={avatarSrc(m.sender, m.senderAvatarUrl)}
                             alt={m.senderDisplayName || m.sender}
-                            class="msg-avatar"
+                            class={`msg-avatar ${presenceClass(m.userId, $presenceByActor)}`}
+                            title={$presenceByActor[m.userId]?.status || ''}
                         />
                     </button>
                 {/if}

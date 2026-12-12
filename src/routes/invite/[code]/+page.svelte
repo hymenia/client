@@ -30,7 +30,7 @@
       }
 
       status = 'done';
-      message = data.alreadyMember ? `You're already in ${data.space.name}` : `Joined ${data.space.name}!`;
+      message = data.alreadyMember ? "You're already a member of this space." : "Joined the space!";
       setTimeout(() => goto('/'), 1200);
     } catch (e) {
       status = 'error';

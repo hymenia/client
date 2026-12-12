@@ -59,8 +59,10 @@
 
       auth.set({
         user: {
+          id: data.user?.id,
           username: data.user?.username || data.username || username,
-          avatarUrl: data.user?.avatar_url || data.avatarUrl || null
+          avatarUrl: data.user?.avatar_url || data.avatarUrl || null,
+          email_verified: true
         },
         token: data.token
       });

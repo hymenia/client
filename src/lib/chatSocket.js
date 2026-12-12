@@ -24,7 +24,7 @@ export function closeSocket() {
   }
 }
 
-export function connectChatSocket(token, { onOpen, onMessage }) {
+export function connectChatSocket(token, { onOpen, onMessage, onPresenceSnapshot, onPresenceUpdate, onDisconnect }) {
   if (!token) {
     closeSocket();
     return () => {};
@@ -32,6 +32,17 @@ export function connectChatSocket(token, { onOpen, onMessage }) {
   closed = false;
 
   let attempt = 0;
+  let lastActivitySentAt = 0;
+  const activityEvents = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'];
+  const recordActivity = () => {
+    const now = Date.now();
+    if (now - lastActivitySentAt < 30_000) return;
+    lastActivitySentAt = now;
+    socketSend({ type: 'activity' });
+  };
+  if (typeof window !== 'undefined') {
+    activityEvents.forEach((event) => window.addEventListener(event, recordActivity, { passive: true }));
+  }
 
   function open() {
     if (closed) return;
@@ -45,7 +56,13 @@ export function connectChatSocket(token, { onOpen, onMessage }) {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        if (data?.event === 'message_deleted' || (data && data.sender && (data.content || data.attachments?.length))) {
+        if (data?.type === 'presence.snapshot' && data.data) {
+          onPresenceSnapshot?.(data.data);
+        } else if (data?.type === 'presence.updated' && data.data) {
+          onPresenceUpdate?.(data.data);
+        } else if (typeof data?.type === 'string' && data.type.startsWith('message.') && data.data) {
+          onMessage?.({ ...data.data, event: data.type });
+        } else if (data?.event === 'message_deleted' || (data && data.sender && (data.content || data.attachments?.length))) {
           onMessage(data);
         }
       } catch {
@@ -57,6 +74,7 @@ export function connectChatSocket(token, { onOpen, onMessage }) {
     ws.onclose = () => {
       if (closed || sock !== ws) return;
       sock = null;
+      onDisconnect?.();
       const delay = Math.min(30000, 1000 * 2 ** attempt++);
       retryTimer = setTimeout(open, delay);
     };
@@ -66,6 +84,9 @@ export function connectChatSocket(token, { onOpen, onMessage }) {
 
   return () => {
     closed = true;
+    if (typeof window !== 'undefined') {
+      activityEvents.forEach((event) => window.removeEventListener(event, recordActivity));
+    }
     if (retryTimer) {
       clearTimeout(retryTimer);
       retryTimer = null;

@@ -8,6 +8,8 @@
       fetchChats,
       fetchMessages,
       fetchSpaces,
+      logout as logoutRequest,
+      sendMessage,
       uploadAttachment
   } from '$lib/api.js';
   import {
@@ -15,7 +17,6 @@
       connectChatSocket,
       joinTextChatRooms,
       leaveTextChatRooms,
-      socketOpen,
       socketSend
   } from '$lib/chatSocket.js';
   import AdminPanel from '$lib/components/AdminPanel.svelte';
@@ -33,6 +34,13 @@
   import { API_HOST } from '$lib/config.js';
   import { fetchDms, openDm } from '$lib/dms.js';
   import { mapServerMessage } from '$lib/messageShape.js';
+  import {
+    applyPresenceSnapshot,
+    applyPresenceUpdate,
+    clearPresence,
+    loadPresence,
+    markSelfOffline
+  } from '$lib/presence.js';
   import { fetchProfile } from '$lib/profile.js';
   import {
       columns,
@@ -426,6 +434,7 @@
       theme = storeTheme(prefs.theme);
     }
 
+    loadPresence($auth.token).catch((error) => console.error('failed to load presence', error));
     const profile = await fetchProfile($auth.token);
     if (profile) {
       auth.update((current) => ({ ...current, user: { ...current.user, ...profile } }));
@@ -436,17 +445,21 @@
   $effect(() => {
     return connectChatSocket($auth.token, {
       onOpen: () => joinTextChatRooms($chatsStore, selectedChatId),
+      onPresenceSnapshot: applyPresenceSnapshot,
+      onPresenceUpdate: applyPresenceUpdate,
+      onDisconnect: markSelfOffline,
       onError: (err) => {
         chatError = err;
       },
       onMessage: (data) => {
-        if (data.event === 'message_deleted') {
-          if (String(data.chat_id) === String(selectedChatId)) markMessageDeleted(data.id);
+        const chatId = data.chatId ?? data.chat_id;
+        if (data.event === 'message.deleted' || data.event === 'message_deleted') {
+          if (String(chatId) === String(selectedChatId)) markMessageDeleted(data.id);
           return;
         }
-        if (data.event === 'message_edited') {
-          if (String(data.chat_id) === String(selectedChatId)) {
-            applyMessageEdit(data.id, data.content, data.edited_at);
+        if (data.event === 'message.updated' || data.event === 'message_edited') {
+          if (String(chatId) === String(selectedChatId)) {
+            applyMessageEdit(data.id, data.content, data.editedAt ?? data.edited_at);
           }
           return;
         }
@@ -456,8 +469,8 @@
           }
           return;
         }
-        if (data.chat_id && String(data.chat_id) !== String(selectedChatId)) {
-          incrementUnread(data.chat_id);
+        if (chatId && String(chatId) !== String(selectedChatId)) {
+          incrementUnread(chatId);
           return;
         }
         // only jump down when the reader was already near the bottom
@@ -522,7 +535,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Could not edit message');
-    applyMessageEdit(message.id, data.content, data.edited_at);
+    applyMessageEdit(message.id, data.message?.content, data.message?.editedAt);
   }
 
   function applyReactionUpdate(messageId, emoji, actorId, added, reactions) {
@@ -571,10 +584,8 @@
     reporting = { type: 'message', id: message.id, label: message.content };
   }
 
-  function send() {
-    if (!txt || !selectedChatId || !socketOpen()) {
-      return;
-    }
+  async function send() {
+    if (!txt || !selectedChatId) return;
     if ($auth.user && $auth.user.email_verified === false) {
       chatError = 'Please verify your email address to send messages';
       return;
@@ -584,12 +595,22 @@
     if (replyingTo) {
       payload.reply_to_id = replyingTo.id;
     }
-    socketSend(payload);
-    txt = '';
-    replyingTo = null;
+    try {
+      await sendMessage($auth.token, selectedChatId, payload.content, payload.reply_to_id);
+      txt = '';
+      replyingTo = null;
+    } catch (e) {
+      chatError = e.message;
+    }
   }
 
-  function logout() {
+  async function logout() {
+    try {
+      await logoutRequest($auth.token);
+    } catch (e) {
+      console.error('failed to invalidate server session during logout', e);
+    }
+    clearPresence();
     spaceSelectionRequest += 1;
     chatSelectionRequest += 1;
     olderMessagesRequest += 1;

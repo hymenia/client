@@ -21,33 +21,69 @@ async function request(path, { method = 'GET', token, body, fallback = 'Request 
   return data;
 }
 
-export const fetchSpaces = (token) => request('/api/spaces', { token, fallback: 'Could not load spaces' });
+export const fetchSpaces = async (token) => {
+  const data = await request('/api/spaces', { token, fallback: 'Could not load spaces' });
+  return data.spaces || [];
+};
 
-export const fetchChats = (token, spaceId) =>
-  request(`/api/spaces/${spaceId}/chats`, { token, fallback: 'Could not load chats' });
+export const fetchChats = async (token, spaceId) => {
+  const data = await request(`/api/chats/spaces/${encodeURIComponent(spaceId)}/chats`, { token, fallback: 'Could not load chats' });
+  return (data.chats || []).map((chat) => ({ ...chat, type: chat.type || 'text' }));
+};
 
 export async function fetchMessages(token, chatId, before) {
-  const params = new URLSearchParams({ chat_id: chatId });
+  const params = new URLSearchParams();
   if (before) {
-    params.set('before_at', before.createdAt);
-    params.set('before_id', before.id);
+    params.set('before', before.createdAt);
+    params.set('beforeId', before.id);
   }
-  const data = await request(`/api/messages?${params}`, { token, fallback: 'Could not load messages' });
-  return { messages: (data.messages || []).map(mapServerMessage), hasMore: !!data.hasMore };
+  const query = params.size > 0 ? `?${params}` : '';
+  const data = await request(`/api/messages/chats/${encodeURIComponent(chatId)}${query}`, {
+    token,
+    fallback: 'Could not load messages'
+  });
+  return {
+    messages: (data.messages || []).map(mapServerMessage),
+    hasMore: !!data.hasMore
+  };
 }
 
-export const createSpace = (token, name, visibility) =>
-  request('/api/spaces', { method: 'POST', token, body: { name, visibility }, fallback: 'Could not create space' });
+export const createSpace = async (token, name, visibility) => {
+  const data = await request('/api/spaces', {
+    method: 'POST',
+    token,
+    body: { name, visibility },
+    fallback: 'Could not create space'
+  });
+  return data.space;
+};
 
-export const createChat = (token, spaceId, name, type) =>
-  request(`/api/spaces/${spaceId}/chats`, { method: 'POST', token, body: { name, type }, fallback: 'Could not create chat' });
+export const createChat = async (token, spaceId, name, type) => {
+  const data = await request(`/api/chats/spaces/${encodeURIComponent(spaceId)}/chats`, {
+    method: 'POST',
+    token,
+    body: { name, type },
+    fallback: 'Could not create chat'
+  });
+  return { ...data.chat, type: data.chat?.type || 'text' };
+};
 
 export const acceptInvite = (token, code) =>
   request(`/api/invites/${encodeURIComponent(code)}/accept`, { method: 'POST', token, fallback: 'Could not join with that invite' });
 
+export const logout = (token) =>
+  request('/api/auth/logout', { method: 'POST', token, fallback: 'Could not log out' });
+
 export const deleteMessage = (token, messageId) =>
   request(`/api/messages/${encodeURIComponent(messageId)}`, { method: 'DELETE', token, fallback: 'Could not delete message' });
 
+export const sendMessage = (token, chatId, content, replyToId) =>
+  request(`/api/messages/chats/${encodeURIComponent(chatId)}`, {
+    method: 'POST',
+    token,
+    body: { content, ...(replyToId ? { replyToId } : {}) },
+    fallback: 'Could not send message'
+  });
 
 export async function uploadAttachment(token, chatId, file) {
   const res = await fetch(`${API_HOST}/api/chats/${chatId}/attachments`, {

@@ -12,6 +12,7 @@
   let birthday = $state('');
   let agreedToPolicies = $state(false);
   let err = $state('');
+  let registered = $state(false);
   let altchaPayload = $state('');
   let widget = $state(null);
 
@@ -94,14 +95,7 @@
         return;
       }
 
-      auth.set({
-        user: {
-          username: data.user?.username || data.username || username,
-          avatarUrl: data.user?.avatar_url || data.avatarUrl || null
-        },
-        token: data.token
-      });
-      goto('/');
+      registered = true;
     } catch (e) {
       err = 'Could not reach server';
     }
@@ -113,6 +107,11 @@
     <img class="auth-logo" src="/authlogo.svg" alt="authlogo" />
 
     <div class="auth-content">
+      {#if registered}
+        <h2>Check your email</h2>
+        <p>{username}, your account was created. Verify your email before logging in.</p>
+        <p><a href="/login">Continue to log in</a></p>
+      {:else}
       <form
         onsubmit={(e) => {
           e.preventDefault();
@@ -140,6 +139,7 @@
       <p>Already have an account? <a href="/login">Log in</a></p>
       <br>
       <ServerSwitcher compact />
+      {/if}
     </div>
   </div>
 </div>
