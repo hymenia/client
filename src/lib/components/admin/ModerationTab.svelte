@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
 
   let targetUserId = $state('');
@@ -21,7 +21,7 @@
     successMessage = '';
 
     try {
-      const res = await fetch(`${API_HOST}/api/admin/users/${targetUserId.trim()}/moderation`, {
+      const res = await fetch(`${API_BASE}/admin/users/${targetUserId.trim()}/moderation`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

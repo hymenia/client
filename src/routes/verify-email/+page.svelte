@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
 
   let token = $derived($page.url.searchParams.get('token'));
   let loading = $state(true);
@@ -16,7 +16,7 @@
     error = '';
     try {
       const res = await fetch(
-        `${API_HOST}/api/auth/verify-email?token=${encodeURIComponent(token)}`
+        `${API_BASE}/auth/verify-email?token=${encodeURIComponent(token)}`
       );
       const data = await res.json();
       if (!res.ok) {

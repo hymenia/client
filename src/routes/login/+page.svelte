@@ -1,7 +1,7 @@
 <script>
   import { goto } from '$app/navigation';
   import ServerSwitcher from '$lib/components/ServerSwitcher.svelte';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import { startAuthentication } from '@simplewebauthn/browser';
   import 'altcha';
@@ -13,7 +13,7 @@
   let altchaPayload = $state('');
   let widget = $state(null);
 
-  const challengeUrl = `${API_HOST}/api/auth/altcha/challenge`;
+  const challengeUrl = `${API_BASE}/auth/altcha/challenge`;
 
   onMount(() => {
     if ($auth.token) {
@@ -43,7 +43,7 @@
     }
 
     try {
-      let res = await fetch(`${API_HOST}/api/auth/login`, {
+      let res = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ username, password, altcha: altchaPayload })
@@ -79,7 +79,7 @@
       return;
     }
     try {
-      let optionsRes = await fetch(`${API_HOST}/api/auth/passkey/login/options`, {
+      let optionsRes = await fetch(`${API_BASE}/auth/passkey/login/options`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ username })
@@ -91,7 +91,7 @@
       }
 
       let response = await startAuthentication({ optionsJSON: options });
-      let verifyRes = await fetch(`${API_HOST}/api/auth/passkey/login/verify`, {
+      let verifyRes = await fetch(`${API_BASE}/auth/passkey/login/verify`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ username, response })

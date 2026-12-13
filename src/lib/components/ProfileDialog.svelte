@@ -1,6 +1,6 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
-  import { auth } from '$lib/stores.js';
+  import { API_BASE } from '$lib/config.js';
+  import { auth, presenceByActor } from '$lib/stores.js';
   import { renderMarkdown } from '$lib/md.js';
   import BadgeCheck from '@lucide/svelte/icons/badge-check';
   import Code from '@lucide/svelte/icons/code';
@@ -17,9 +17,12 @@
   let profile = $state(null);
   let loading = $state(false);
   let error = $state('');
+  let presenceStatus = $derived(
+    profile?.actor_id ? $presenceByActor[profile.actor_id]?.status ?? null : null
+  );
 
   function avatarSrc(name) {
-    return `${API_HOST}/api/avatar/${encodeURIComponent(name)}?v=${avatarVersion}`;
+    return `${API_BASE}/avatar/${encodeURIComponent(name)}?v=${avatarVersion}`;
   }
 
   async function loadProfile(name) {
@@ -27,7 +30,7 @@
     error = '';
     profile = null;
     try {
-      const res = await fetch(`${API_HOST}/api/users/${encodeURIComponent(name)}`);
+      const res = await fetch(`${API_BASE}/users/${encodeURIComponent(name)}`);
       const data = await res.json();
       if (!res.ok) {
         error = data.error || 'Could not load profile';
@@ -71,6 +74,9 @@
             @{profile.username}
             {#if profile.is_bot}<span class="profile-app-tag">APP</span>{/if}
           </p>
+          {#if presenceStatus}
+            <p class={`profile-status presence-${presenceStatus.toLowerCase()}`}>{presenceStatus}</p>
+          {/if}
           {#if profile.global_roles?.length}
             <div class="profile-roles">
               {#each profile.global_roles as role}

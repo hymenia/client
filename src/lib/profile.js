@@ -1,4 +1,4 @@
-import { API_HOST } from '$lib/config.js';
+import { API_BASE } from '$lib/config.js';
 function authHeaders(token, json = false) {
   const headers = { Authorization: `Bearer ${token}` };
   if (json) headers['Content-Type'] = 'application/json';
@@ -17,7 +17,7 @@ function mapProfile(profile) {
 
 export async function fetchProfile(token) {
   try {
-    const res = await fetch(`${API_HOST}/api/account/profile`, {
+    const res = await fetch(`${API_BASE}/account/profile`, {
       headers: authHeaders(token)
     });
     if (!res.ok) return null;
@@ -32,7 +32,7 @@ export async function fetchProfile(token) {
 
 export async function updateProfile(token, displayName, bio) {
   try {
-    const res = await fetch(`${API_HOST}/api/account/profile`, {
+    const res = await fetch(`${API_BASE}/account/profile`, {
       method: 'PATCH',
       headers: authHeaders(token, true),
       body: JSON.stringify({ displayName, bio })
@@ -47,7 +47,7 @@ export async function updateProfile(token, displayName, bio) {
 
 export async function changePassword(token, currentPassword, newPassword) {
   try {
-    const res = await fetch(`${API_HOST}/api/account/password`, {
+    const res = await fetch(`${API_BASE}/account/password`, {
       method: 'POST',
       headers: authHeaders(token, true),
       body: JSON.stringify({ currentPassword, newPassword })
@@ -62,7 +62,7 @@ export async function changePassword(token, currentPassword, newPassword) {
 
 export async function deleteAccount(token, password) {
   try {
-    const res = await fetch(`${API_HOST}/api/account/delete`, {
+    const res = await fetch(`${API_BASE}/account/delete`, {
       method: 'POST',
       headers: authHeaders(token, true),
       body: JSON.stringify({ password })
@@ -106,7 +106,7 @@ export async function uploadAvatar(token, file) {
     return { ok: false, error: 'Could not process that image' };
   }
   try {
-    const res = await fetch(`${API_HOST}/api/account/avatar`, {
+    const res = await fetch(`${API_BASE}/account/avatar`, {
       method: 'POST',
       headers: authHeaders(token, true),
       body: JSON.stringify({ avatarUrl: dataUrl })
@@ -121,7 +121,7 @@ export async function uploadAvatar(token, file) {
 
 export async function clearAvatar(token) {
   try {
-    const res = await fetch(`${API_HOST}/api/account/avatar/delete`, {
+    const res = await fetch(`${API_BASE}/account/avatar/delete`, {
       method: 'POST',
       headers: authHeaders(token)
     });

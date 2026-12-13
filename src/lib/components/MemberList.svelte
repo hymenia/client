@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { presenceClass } from '$lib/presence.js';
   import { presenceByActor } from '$lib/stores.js';
 
@@ -16,7 +16,7 @@
   );
 
   function avatar(member) {
-    return `${API_HOST}/api/avatar/${encodeURIComponent(member.username)}`;
+    return `${API_BASE}/avatar/${encodeURIComponent(member.username)}`;
   }
 </script>
 

@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import Bot from '@lucide/svelte/icons/bot';
   import Copy from '@lucide/svelte/icons/copy';
@@ -30,7 +30,7 @@
   let webhookUrlCopied = $state(false);
 
   function webhookUrl(webhookId, token) {
-    return `${API_HOST}/api/webhooks/${webhookId}/${token}`;
+    return `${API_BASE}/webhooks/${webhookId}/${token}`;
   }
 
   function appInviteUrl(code) {
@@ -40,7 +40,7 @@
 
   async function loadApps() {
     try {
-      const res = await fetch(`${API_HOST}/api/apps`, {
+      const res = await fetch(`${API_BASE}/apps`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       if (res.ok) apps = await res.json();
@@ -51,13 +51,13 @@
 
   async function loadTextChats() {
     try {
-      const spacesRes = await fetch(`${API_HOST}/api/spaces`, {
+      const spacesRes = await fetch(`${API_BASE}/spaces`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       if (!spacesRes.ok) return;
       const spaces = await spacesRes.json();
       const chats = await Promise.all(spaces.map(async (space) => {
-        const res = await fetch(`${API_HOST}/api/spaces/${space.id}/chats`, {
+        const res = await fetch(`${API_BASE}/chats/spaces/${space.id}/chats`, {
           headers: { Authorization: `Bearer ${$auth.token}` }
         });
         if (!res.ok) return [];
@@ -78,7 +78,7 @@
     appErr = '';
     creatingApp = true;
     try {
-      const res = await fetch(`${API_HOST}/api/apps`, {
+      const res = await fetch(`${API_BASE}/apps`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify({ name })
@@ -101,7 +101,7 @@
   async function regenerateAppToken(app) {
     appErr = '';
     try {
-      const res = await fetch(`${API_HOST}/api/apps/${app.id}/regenerate`, {
+      const res = await fetch(`${API_BASE}/apps/${app.id}/regenerate`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
@@ -119,7 +119,7 @@
   async function deleteApp(app) {
     if (!confirm(`Delete app "${app.username}"? This can't be undone.`)) return;
     try {
-      await fetch(`${API_HOST}/api/apps/${app.id}`, {
+      await fetch(`${API_BASE}/apps/${app.id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
@@ -143,7 +143,7 @@
 
   async function loadAppInvites(appId) {
     try {
-      const res = await fetch(`${API_HOST}/api/apps/${appId}/invites`, {
+      const res = await fetch(`${API_BASE}/apps/${appId}/invites`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       if (res.ok) {
@@ -168,7 +168,7 @@
   async function createAppInvite(appId) {
     appInviteErr = '';
     try {
-      const res = await fetch(`${API_HOST}/api/apps/${appId}/invites`, {
+      const res = await fetch(`${API_BASE}/apps/${appId}/invites`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
@@ -185,7 +185,7 @@
 
   async function revokeAppInvite(appId, inviteId) {
     try {
-      await fetch(`${API_HOST}/api/apps/${appId}/invites/${inviteId}`, {
+      await fetch(`${API_BASE}/apps/${appId}/invites/${inviteId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
@@ -207,7 +207,7 @@
 
   async function loadAppWebhooks(appId) {
     try {
-      const res = await fetch(`${API_HOST}/api/apps/${appId}/webhooks`, {
+      const res = await fetch(`${API_BASE}/apps/${appId}/webhooks`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       if (res.ok) {
@@ -236,7 +236,7 @@
       return;
     }
     try {
-      const res = await fetch(`${API_HOST}/api/apps/${appId}/webhooks`, {
+      const res = await fetch(`${API_BASE}/apps/${appId}/webhooks`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify({ name, chat_id: webhookChatId })
@@ -258,7 +258,7 @@
   async function deleteWebhook(appId, webhook) {
     if (!confirm(`Delete webhook "${webhook.name}"? This cannot be undone.`)) return;
     try {
-      const res = await fetch(`${API_HOST}/api/apps/${appId}/webhooks/${webhook.id}`, {
+      const res = await fetch(`${API_BASE}/apps/${appId}/webhooks/${webhook.id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });

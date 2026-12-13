@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { presenceClass } from '$lib/presence.js';
   import { presenceByActor } from '$lib/stores.js';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
@@ -13,7 +13,7 @@
   let showNewDm = $state(false);
 
   function avatar(dm) {
-    return `${API_HOST}/api/avatar/${encodeURIComponent(dm.username)}`;
+    return `${API_BASE}/avatar/${encodeURIComponent(dm.username)}`;
   }
 
   async function start(e) {

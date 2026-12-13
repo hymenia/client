@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import KeyRound from '@lucide/svelte/icons/key-round';
   import { startRegistration } from '@simplewebauthn/browser';
@@ -13,7 +13,7 @@
     error = '';
     success = '';
     try {
-      const optionsRes = await fetch(`${API_HOST}/api/auth/passkey/register/options`, {
+      const optionsRes = await fetch(`${API_BASE}/auth/passkey/register/options`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
@@ -24,7 +24,7 @@
       }
 
       const response = await startRegistration({ optionsJSON: options });
-      const verifyRes = await fetch(`${API_HOST}/api/auth/passkey/register/verify`, {
+      const verifyRes = await fetch(`${API_BASE}/auth/passkey/register/verify`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify(response)

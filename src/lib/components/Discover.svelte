@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import Search from '@lucide/svelte/icons/search';
   import { onMount } from 'svelte';
@@ -31,7 +31,7 @@
     error = '';
     loading = true;
     try {
-      const res = await fetch(`${API_HOST}/api/spaces/discover`, {
+      const res = await fetch(`${API_BASE}/spaces/discover`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       const data = await res.json().catch(() => ([]));
@@ -52,7 +52,7 @@
     busyId = space.id;
     error = '';
     try {
-      const res = await fetch(`${API_HOST}/api/spaces/${space.id}/join`, {
+      const res = await fetch(`${API_BASE}/spaces/${space.id}/join`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });

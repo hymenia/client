@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import X from '@lucide/svelte/icons/x';
 
@@ -34,7 +34,7 @@
     busy = true;
     error = '';
     try {
-      const res = await fetch(`${API_HOST}/api/reports`, {
+      const res = await fetch(`${API_BASE}/reports`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',

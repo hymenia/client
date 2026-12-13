@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import {
       changePassword,
       clearAvatar,
@@ -42,7 +42,7 @@
 
   function avatarSrc(username, bustCache = false) {
     if (!username) return '';
-    const base = `${API_HOST}/api/avatar/${encodeURIComponent(username)}`;
+    const base = `${API_BASE}/avatar/${encodeURIComponent(username)}`;
     return bustCache ? `${base}?v=${avatarVersion}` : base;
   }
 

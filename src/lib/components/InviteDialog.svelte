@@ -1,6 +1,6 @@
 <script>
   import { auth } from '$lib/stores.js';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import X from '@lucide/svelte/icons/x';
 import Copy from '@lucide/svelte/icons/copy';
 import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -26,7 +26,7 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
   async function loadInvites() {
     if (!spaceId) return;
     try {
-      const res = await fetch(`${API_HOST}/api/invites?spaceId=${encodeURIComponent(spaceId)}`, {
+      const res = await fetch(`${API_BASE}/invites?spaceId=${encodeURIComponent(spaceId)}`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       const data = await res.json();
@@ -45,7 +45,7 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
 
   async function loadApps() {
     try {
-      const res = await fetch(`${API_HOST}/api/apps`, {
+      const res = await fetch(`${API_BASE}/apps`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       const data = await res.json();
@@ -75,7 +75,7 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
     }
 
     try {
-      const res = await fetch(`${API_HOST}/api/invites`, {
+      const res = await fetch(`${API_BASE}/invites`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify(body)
@@ -95,7 +95,7 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
 
   async function revokeInvite(id) {
     try {
-      const res = await fetch(`${API_HOST}/api/invites/${id}`, {
+      const res = await fetch(`${API_BASE}/invites/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
@@ -125,7 +125,7 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
     addAppErr = '';
     addAppSuccess = '';
     try {
-      const res = await fetch(`${API_HOST}/api/spaces/${spaceId}/members`, {
+      const res = await fetch(`${API_BASE}/spaces/${spaceId}/members`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify({ username: app.username, role: 'member' })

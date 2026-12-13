@@ -1,6 +1,6 @@
 <script>
     import EmojiPicker from "$lib/components/EmojiPicker.svelte";
-    import { API_HOST } from "$lib/config.js";
+    import { API_BASE, API_HOST } from "$lib/config.js";
     import { copyText } from "$lib/contextMenu.svelte.js";
     import { renderMarkdown } from "$lib/md.js";
     import { presenceClass } from "$lib/presence.js";
@@ -72,7 +72,7 @@
     function avatarSrc(username, overrideUrl = null) {
         if (overrideUrl) return overrideUrl;
         if (!username) return "";
-        return `${API_HOST}/api/avatar/${encodeURIComponent(username)}?v=${avatarVersion}`;
+        return `${API_BASE}/avatar/${encodeURIComponent(username)}?v=${avatarVersion}`;
     }
 
     function formatMessageTime(value) {

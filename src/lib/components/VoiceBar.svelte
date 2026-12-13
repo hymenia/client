@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST, WS_HOST } from '$lib/config.js';
+  import { API_BASE, WS_HOST } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import Mic from '@lucide/svelte/icons/mic';
   import MicOff from '@lucide/svelte/icons/mic-off';
@@ -46,7 +46,7 @@
 
     let res;
     try {
-      res = await fetch(`${API_HOST}/api/voice/token`, {
+      res = await fetch(`${API_BASE}/voice/token`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${$auth.token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: chat.id })

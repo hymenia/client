@@ -1,7 +1,7 @@
 <script>
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import { onMount } from 'svelte';
 
@@ -17,7 +17,7 @@
     }
 
     try {
-      const res = await fetch(`${API_HOST}/api/invites/${encodeURIComponent(code)}/accept`, {
+      const res = await fetch(`${API_BASE}/invites/${encodeURIComponent(code)}/accept`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });

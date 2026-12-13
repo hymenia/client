@@ -1,7 +1,7 @@
-import { API_HOST } from '$lib/config.js';
+import { API_BASE } from '$lib/config.js';
 
 export async function fetchDms(token) {
-  const res = await fetch(`${API_HOST}/api/dms`, {
+  const res = await fetch(`${API_BASE}/dms`, {
     headers: { Authorization: `Bearer ${token}` }
   });
   if (!res.ok) throw new Error('failed to load dms');
@@ -9,7 +9,7 @@ export async function fetchDms(token) {
 }
 
 export async function openDm(token, username) {
-  const res = await fetch(`${API_HOST}/api/dms`, {
+  const res = await fetch(`${API_BASE}/dms`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ username })

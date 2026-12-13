@@ -3,7 +3,7 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { auth } from '$lib/stores.js';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
 
   let code = $derived($page.params.code);
 
@@ -21,7 +21,7 @@
     notFound = false;
     err = '';
     try {
-      const res = await fetch(`${API_HOST}/api/applications/${encodeURIComponent(code)}`, {
+      const res = await fetch(`${API_BASE}/applications/${encodeURIComponent(code)}`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       if (!res.ok) {
@@ -31,7 +31,7 @@
       const data = await res.json();
       app = data.app;
 
-      const spacesRes = await fetch(`${API_HOST}/api/spaces`, {
+      const spacesRes = await fetch(`${API_BASE}/spaces`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       if (spacesRes.ok) {
@@ -53,7 +53,7 @@
     err = '';
     submitting = true;
     try {
-      const res = await fetch(`${API_HOST}/api/applications/${encodeURIComponent(code)}/accept`, {
+      const res = await fetch(`${API_BASE}/applications/${encodeURIComponent(code)}/accept`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify({ spaceId: selectedSpaceId })

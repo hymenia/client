@@ -51,13 +51,10 @@
 
         switchingServer = true;
         try {
-            const response = await fetch(`${nextServer}/api/health`, {
+            const response = await fetch(`${nextServer}/api/v2/health`, {
                 headers: { Accept: "application/json" },
             });
             const data = await response.json().catch(() => null);
-             if (response.ok && data?.type !== "hmsv1") {
-                throw new Error("We are currently migrating to version 2 of the Hymenia server API. This server is running an older version that is no longer supported by the offical client.");
-            }
             if (!response.ok || data?.version !== "2") {
                 throw new Error("Could not verify this as a Hymenia server that supports version 2. Check the address and try again.");
             }

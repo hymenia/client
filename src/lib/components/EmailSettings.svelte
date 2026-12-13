@@ -2,7 +2,7 @@
   import Mail from '@lucide/svelte/icons/mail';
   import Check from '@lucide/svelte/icons/check';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
 
   let email = $state('');
@@ -17,7 +17,7 @@
     loading = true;
     error = '';
     try {
-      const res = await fetch(`${API_HOST}/api/account/email`, {
+      const res = await fetch(`${API_BASE}/account/email`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       if (res.ok) {
@@ -48,7 +48,7 @@
     error = '';
     success = '';
     try {
-      const res = await fetch(`${API_HOST}/api/account/email`, {
+      const res = await fetch(`${API_BASE}/account/email`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
         body: JSON.stringify({ email: newEmail })

@@ -1,6 +1,6 @@
 <script>
   import { goto } from '$app/navigation';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import Search from '@lucide/svelte/icons/search';
   import { onMount } from 'svelte';
@@ -21,7 +21,7 @@
   }
 
   function avatarSrc(username) {
-    return `${API_HOST}/api/avatar/${encodeURIComponent(username)}`;
+    return `${API_BASE}/avatar/${encodeURIComponent(username)}`;
   }
 
   function formatDate(value) {
@@ -42,7 +42,7 @@
         limit: String(PAGE_SIZE),
         offset: String(reset ? 0 : users.length)
       });
-      const res = await fetch(`${API_HOST}/api/admin/users?${params}`, {
+      const res = await fetch(`${API_BASE}/admin/users?${params}`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       const data = await res.json().catch(() => ({}));
@@ -80,7 +80,7 @@
     ));
 
     try {
-      const res = await fetch(`${API_HOST}/api/admin/users/${user.id}/roles`, {
+      const res = await fetch(`${API_BASE}/admin/users/${user.id}/roles`, {
         method: 'PATCH',
         headers: {
           'content-type': 'application/json',
@@ -128,7 +128,7 @@
     busyUserId = user.id;
     error = '';
     try {
-      const res = await fetch(`${API_HOST}/api/admin/users/${user.id}`, {
+      const res = await fetch(`${API_BASE}/admin/users/${user.id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${$auth.token}` }
       });

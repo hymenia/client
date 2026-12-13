@@ -54,6 +54,19 @@
   align-items: center;
   gap: 6px;
 }
+.profile-status {
+  width: fit-content;
+  margin: 6px 0 0;
+  font-size: var(--font-size);
+  font-weight: 500;
+}
+.profile-status.presence-online,
+.profile-status.presence-inactive,
+.profile-status.presence-offline,
+.profile-status.presence-focus {
+  color: var(--presence-outline);
+  outline: none;
+}
 .profile-app-tag {
   font-size: 10px;
   font-weight: 600;

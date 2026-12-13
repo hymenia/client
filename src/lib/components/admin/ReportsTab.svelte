@@ -1,5 +1,5 @@
 <script>
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import { onMount } from 'svelte';
 
@@ -53,7 +53,7 @@
         limit: String(PAGE_SIZE),
         offset: String(reset ? 0 : reports.length)
       });
-      const res = await fetch(`${API_HOST}/api/admin/reports?${params}`, {
+      const res = await fetch(`${API_BASE}/admin/reports?${params}`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
       const data = await res.json().catch(() => ({}));
@@ -82,7 +82,7 @@
     busyId = report.id;
     error = '';
     try {
-      const res = await fetch(`${API_HOST}/api/admin/reports/${report.id}`, {
+      const res = await fetch(`${API_BASE}/admin/reports/${report.id}`, {
         method: 'PATCH',
         headers: {
           'content-type': 'application/json',

@@ -26,18 +26,19 @@ pm2 restart hymenia-client # if using pm2
 
 ## Environment
 
-Copy `.env.example` to `.env` when the api lives somewhere else or the server
-runs on a different port:
+Copy `.env.example` to `.env` when the API origin or WebSocket uses a different
+address:
 
 ```sh
 PUBLIC_API_URL=https://api.example.com
-PUBLIC_WS_URL=wss://api.example.com
+PUBLIC_WS_URL=wss://api.example.com # usually not required
 PUBLIC_MIN_AGE=13 # not required, but the other ones are
 ```
 
-`PUBLIC_WS_URL` is optional, it follows `PUBLIC_API_URL` when left out. `PUBLIC_MIN_AGE` is not required unless you live in a country where the
-When
-the server `PORT` is not 9070, set the matching port:
+`PUBLIC_WS_URL` is optional. When omitted, it uses the API origin. `PUBLIC_MIN_AGE`
+is optional and can be set to match your region's minimum age requirement.
+
+When the server `PORT` is not 9070, set the matching port:
 
 ```sh
 PUBLIC_API_PORT=9080

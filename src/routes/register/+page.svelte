@@ -1,7 +1,7 @@
 <script>
   import { goto } from '$app/navigation';
   import ServerSwitcher from '$lib/components/ServerSwitcher.svelte';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
   import 'altcha';
   import { onMount } from 'svelte';
@@ -16,7 +16,7 @@
   let altchaPayload = $state('');
   let widget = $state(null);
 
-  const challengeUrl = `${API_HOST}/api/auth/altcha/challenge`;
+  const challengeUrl = `${API_BASE}/auth/altcha/challenge`;
 
   const MIN_AGE = Number(import.meta.env.PUBLIC_MIN_AGE) || 13;
   const today = new Date().toISOString().split('T')[0];
@@ -76,7 +76,7 @@
     }
 
     try {
-      let res = await fetch(`${API_HOST}/api/auth/register`, {
+      let res = await fetch(`${API_BASE}/auth/register`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

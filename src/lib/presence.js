@@ -1,5 +1,5 @@
 import { get } from 'svelte/store';
-import { API_HOST } from './config.js';
+import { API_BASE } from './config.js';
 import { presenceByActor, selfActorId } from './stores.js';
 
 function toPresenceMap(presences) {
@@ -15,7 +15,7 @@ async function responseData(response, fallback) {
 }
 
 export async function loadPresence(token) {
-  const response = await fetch(`${API_HOST}/api/presence`, {
+  const response = await fetch(`${API_BASE}/presence`, {
     headers: { Authorization: `Bearer ${token}` }
   });
   const data = await responseData(response, 'Could not load presence');
@@ -27,7 +27,7 @@ export async function loadPresence(token) {
 }
 
 export async function setPresence(token, status) {
-  const response = await fetch(`${API_HOST}/api/presence`, {
+  const response = await fetch(`${API_BASE}/presence`, {
     method: 'PATCH',
     headers: {
       Authorization: `Bearer ${token}`,

@@ -31,7 +31,7 @@
   import SettingsModal from '$lib/components/SettingsModal.svelte';
   import SpaceList from '$lib/components/SpaceList.svelte';
   import VoiceBar from '$lib/components/VoiceBar.svelte';
-  import { API_HOST } from '$lib/config.js';
+  import { API_BASE } from '$lib/config.js';
   import { fetchDms, openDm } from '$lib/dms.js';
   import { mapServerMessage } from '$lib/messageShape.js';
   import {
@@ -182,7 +182,7 @@
 
   function avatarSrc(username, bustCache = false) {
     if (!username) return '';
-    const base = `${API_HOST}/api/avatar/${encodeURIComponent(username)}`;
+    const base = `${API_BASE}/avatar/${encodeURIComponent(username)}`;
     return bustCache ? `${base}?v=${avatarVersion}` : base;
   }
 
@@ -525,7 +525,7 @@
   }
 
   async function editChatMessage(message, content) {
-    const res = await fetch(`${API_HOST}/api/messages/${message.id}`, {
+    const res = await fetch(`${API_BASE}/messages/${message.id}`, {
       method: 'PATCH',
       headers: {
         'content-type': 'application/json',
@@ -563,7 +563,7 @@
     const mine = (current.reactions ?? []).some((r) => r.emoji === emoji && r.me);
     try {
       const res = await fetch(
-        `${API_HOST}/api/messages/${message.id}/reactions/${encodeURIComponent(emoji)}`,
+        `${API_BASE}/messages/${message.id}/reactions/${encodeURIComponent(emoji)}`,
         {
           method: mine ? 'DELETE' : 'PUT',
           headers: { Authorization: `Bearer ${$auth.token}` }
@@ -636,7 +636,7 @@
     }
     membersLoading = true;
     membersErr = '';
-    fetch(`${API_HOST}/api/spaces/${id}/members`, {
+    fetch(`${API_BASE}/spaces/${id}/members`, {
       headers: { Authorization: `Bearer ${$auth.token}` }
     })
       .then(async (r) => {
