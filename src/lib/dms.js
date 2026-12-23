@@ -1,20 +1,7 @@
-import { API_BASE } from '$lib/config.js';
+import { request } from './api.js';
 
-export async function fetchDms(token) {
-  const res = await fetch(`${API_BASE}/dms`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  if (!res.ok) throw new Error('failed to load dms');
-  return res.json();
-}
+export const fetchDms = async (token) =>
+  (await request('/dms', { token, fallback: 'Could not load direct messages' })).dms || [];
 
-export async function openDm(token, username) {
-  const res = await fetch(`${API_BASE}/dms`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ username })
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'could not open dm');
-  return data;
-}
+export const openDm = (token, username, encrypted) =>
+  request('/dms', { method: 'POST', token, body: { username, encrypted }, fallback: 'Could not open direct message' });

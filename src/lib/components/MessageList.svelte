@@ -2,6 +2,7 @@
     import EmojiPicker from "$lib/components/EmojiPicker.svelte";
     import { API_BASE, API_HOST } from "$lib/config.js";
     import { copyText } from "$lib/contextMenu.svelte.js";
+    import { decryptFile } from "$lib/dmCrypto.js";
     import { renderMarkdown } from "$lib/md.js";
     import { presenceClass } from "$lib/presence.js";
     import { auth, presenceByActor } from "$lib/stores.js";
@@ -113,8 +114,8 @@
         event.preventDefault();
         const canDelete = message.sender === currentUsername || canDeleteAny;
         const canReport = !!onReport && message.sender !== currentUsername && !message.senderIsApp;
-        const canEdit = !!onEdit && message.sender === currentUsername && !message.senderIsApp;
-        const items = 3 + (canDelete ? 1 : 0) + (canReport ? 1 : 0) + (canEdit ? 1 : 0) + (onReact ? 1 : 0); // reply + 2 copy items
+        const canEdit = !!onEdit && !message.decryptError && message.sender === currentUsername && !message.senderIsApp;
+        const items = 2 + (onReply ? 1 : 0) + (canDelete ? 1 : 0) + (canReport ? 1 : 0) + (canEdit ? 1 : 0) + (onReact ? 1 : 0); // 2 copy items
         const height = 8 + 40 * items;
         contextMenu = {
             message,
@@ -342,6 +343,10 @@
             headers: { Authorization: `Bearer ${$auth.token}` },
         });
         if (!response.ok) return null;
+        if (attachment.encryption) {
+            const bytes = await decryptFile(await response.arrayBuffer(), attachment.encryption);
+            return URL.createObjectURL(new Blob([bytes], { type: attachment.mimeType }));
+        }
         return URL.createObjectURL(await response.blob());
     }
 
@@ -373,6 +378,7 @@
                     .then(url => {
                         if (url) previewUrls = { ...previewUrls, [attachment.id]: url };
                     })
+                    .catch(error => console.error("failed to load attachment preview", error))
                     .finally(() => loadingPreviewIds.delete(attachment.id));
             }
         }
@@ -494,6 +500,7 @@
                         </div>
                     {:else}
                         <div class="msg-content">
+                            {#if m.decryptError}<em class="msg-decrypt-error">{m.decryptError}</em>{/if}
                             {@html renderMarkdown(m.content)}{#if m.editedAt}<span class="msg-edited">
                                     (edited)
                                 </span>{/if}
@@ -601,10 +608,12 @@
                     <span>Add reaction</span>
                 </button>
             {/if}
-            <button type="button" role="menuitem" onclick={replyFromMenu}>
-                <Reply size={14} />
-                <span>Reply</span>
-            </button>
+            {#if onReply}
+                <button type="button" role="menuitem" onclick={replyFromMenu}>
+                    <Reply size={14} />
+                    <span>Reply</span>
+                </button>
+            {/if}
             {#if contextMenu.canEdit}
                 <button type="button" role="menuitem" onclick={startEdit}>
                     <Pencil size={14} />

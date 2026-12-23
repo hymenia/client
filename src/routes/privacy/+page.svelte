@@ -7,16 +7,16 @@
   <main class="legal-card">
     <a class="theme-btn" href="/">back home</a>
     <h1>Privacy Policy</h1>
-    <p class="legal-updated">Effective <time datetime="2026-10-03">October 3, 2026</time></p>
+    <p class="legal-updated">Effective <time datetime="2026-12-23">December 23, 2026</time></p>
 
     <section>
-  <p>Note: We are not lawyers. This Privacy Policy was written with the assistance a Large Language Model (LLM) for completeness.</p>
+  <p>Note: We are not lawyers. This Privacy Policy was written with the assistance of a Large Language Model (LLM) for completeness.</p>
 </section>
 <hr>
 
     <section>
       <h2>1. Who this policy covers</h2>
-      <p>This Privacy Policy explains what information Hymenia collects, how it is used, who it is shared with, and the choices you have. It applies to the Hymenia web client, spaces, chats, voice features, invites, apps, webhooks, and related APIs (the "Service").</p>
+      <p>This Privacy Policy explains what information Hymenia collects, how it is used, who it is shared with, and the choices you have. It applies to the Hymenia web client, spaces, chats, direct messages, voice features, invites, apps, webhooks, and related APIs (the "Service").</p>
       <p>Hymenia can be run by different people or organizations. The operator of the Hymenia instance you use is responsible for your data on that instance (the "controller" under laws such as the GDPR). References to "we", "us", or "our" mean that operator. This policy should be read together with the <a href="/terms">Terms of Service</a>.</p>
       <p>Hymenia is free and open source software released under the MIT License, so anyone can inspect how it handles data. Operators may run modified versions, so this policy describes the standard software; the operator of a modified instance is responsible for describing any differences.</p>
     </section>
@@ -27,8 +27,11 @@
         <li><strong>Account details:</strong> your username, email address if email verification is enabled, and password. Passwords are stored by the server in hashed form, not in plain text.</li>
         <li><strong>Email verification:</strong> if you provide an email address, we may send verification messages and store verification status and temporary verification tokens. Verification tokens are used only to confirm control of the address and are deleted or invalidated after use or expiration.</li>
         <li><strong>Passkeys:</strong> if you use a passkey, the server stores the public key and credential identifier. Your private key and any biometric data stay on your device and are never sent to us.</li>
-        <li><strong>Profile:</strong> your display name, bio, and avatar image. These are visible to other users.</li>
-        <li><strong>Messages and content:</strong> messages, replies, and other content you post, along with space and chat names you create.</li>
+        <li><strong>Date of birth:</strong> asked for when you register, only to check that you are old enough. The check happens in your browser, and your date of birth is not sent to us or stored.</li>
+        <li><strong>Profile:</strong> your display name, bio, avatar image, and any custom status you set. These are visible to other users.</li>
+        <li><strong>Messages and content:</strong> messages, replies, files, and other content you post, along with space and chat names you create.</li>
+        <li><strong>Direct messages:</strong> who you message and when, along with the messages and files themselves. In end-to-end encrypted chats we only receive these in encrypted form. See section 9.</li>
+        <li><strong>Encryption keys:</strong> your public key, which is shared with the people you message, and a backup of your private key that is locked with your recovery code. The backup is locked in your browser before it is sent, and your recovery code is never sent to us.</li>
         <li><strong>Spaces and relationships:</strong> the spaces you create or join, your roles, invite links you create or use, and apps you approve.</li>
         <li><strong>Developer data:</strong> apps and webhooks you create, their names, tokens, and the content they send.</li>
         <li><strong>Communications:</strong> anything you send to the operator, such as support requests or abuse reports.</li>
@@ -47,21 +50,22 @@
 
     <section>
       <h2>4. Information stored on your device</h2>
-      <p>The Hymenia client uses your browser's local storage, not tracking cookies, to keep you signed in and remember your preferences. This includes:</p>
+      <p>The Hymenia client uses your browser's storage and a sign-in cookie to keep you signed in and remember your preferences. We do not use tracking cookies. This includes:</p>
       <ul>
         <li>Your authentication token and basic account details, so you stay signed in.</li>
         <li>Interface preferences such as theme, accent color, column widths, and whether Enter sends a message.</li>
         <li>Your last opened space and chat, if you choose to restore your last location.</li>
+        <li>Your private encryption key, your recovery code until you confirm that you saved it, and a record of the encrypted chats you opened and the security keys you accepted.</li>
       </ul>
-      <p>This data stays in your browser. Signing out removes your sign-in data, and you can remove everything by clearing your browser's site data.</p>
+      <p>Apart from your sign-in token, which is sent with your requests, this data stays in your browser. Signing out removes your sign-in data but not your encryption keys, so that you can read your messages when you sign in again. On a shared device, clear your browser's site data after signing out. Save your recovery code first, or you may lose access to your encrypted messages.</p>
     </section>
 
     <section>
       <h2>5. Third-party services</h2>
       <ul>
-        <li><strong>hCaptcha:</strong> the client loads hCaptcha (operated by Intuition Machines, Inc.) to protect registration and sign-in from abuse. hCaptcha may collect device and usage information, such as your IP address and browser data. Its use of that data is governed by the <a href="https://www.hcaptcha.com/privacy" target="_blank" rel="noopener noreferrer">hCaptcha Privacy Policy</a>.</li>
+        <li><strong>Captcha:</strong> registration and sign-in are protected by ALTCHA, which runs in your browser and on the operator's own server. It does not send your data to a third-party captcha company.</li>
         <li><strong>Email delivery providers:</strong> if email verification is enabled, the operator may use an email delivery provider to send verification messages. That provider may process your email address, message delivery information, and technical logs needed to deliver the message.</li>
-        <li><strong>STUN servers:</strong> to help establish voice calls, your browser may contact a public STUN server (currently operated by Google) to discover its public network address. That server sees your IP address. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.On the official instance, LiveKit itself is hosted and operated by the Hymenia operator, not by a separate LiveKit cloud service.</li>
+        <li><strong>STUN servers:</strong> to help establish voice calls, your browser may contact a public STUN server (currently operated by Google) to discover its public network address. That server sees your IP address. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>. On the official instance, LiveKit itself is hosted and operated by the Hymenia operator, not by a separate LiveKit cloud service.</li>
         <li><strong>Apps and integrations:</strong> apps added to a space can read content in that space as allowed by the Service, and webhooks can post into chats. Apps and integrations are run by their creators, not by the operator, and their own terms and policies apply.</li>
         <li><strong>Hosting providers:</strong> the operator may use hosting, storage, and network providers that process data on its behalf.</li>
       </ul>
@@ -97,9 +101,10 @@
       <h2>8. Who can see your information</h2>
       <ul>
         <li><strong>Other users:</strong> your username, display name, bio, and avatar are visible to other users. Messages you post in a space are visible to its members and to apps added to that space.</li>
+        <li><strong>People you message directly:</strong> can see the direct messages and files you send them, and can copy or share them.</li>
         <li><strong>Voice participants:</strong> other participants can hear your voice and see the identity information shown by the Service. Because calls are routed through the operator's self-hosted LiveKit server, participants are not normally given each other's network addresses directly.</li>
         <li><strong>Space administrators:</strong> can see membership and moderate content in their spaces.</li>
-        <li><strong>The operator:</strong> has technical access to data stored on its servers and may access it to run, secure, and moderate the Service.</li>
+        <li><strong>The operator:</strong> has technical access to data stored on its servers and may access it to run, secure, and moderate the Service. This does not include the content of end-to-end encrypted direct messages, which the operator does not hold the keys to read.</li>
         <li><strong>Service providers:</strong> as described in section 5.</li>
         <li><strong>Legal and safety:</strong> we may disclose information if we believe in good faith it is required by law, or needed to protect the rights, property, or safety of users, the operator, or others.</li>
         <li><strong>Transfers:</strong> if the Service is reorganized, merged, or transferred to a new operator, your information may be transferred as part of that, subject to this policy.</li>
@@ -108,7 +113,21 @@
 
     <section>
       <h2>9. Message privacy</h2>
-      <p>Messages are encrypted in transit when the Service is accessed over HTTPS and secure WebSockets, but they are not end-to-end encrypted. They are stored on the operator's servers and can technically be accessed by the operator. Do not share information you would not want the operator or the members of a space to see.</p>
+      <p>All messages are encrypted in transit when the Service is accessed over HTTPS and secure WebSockets. What happens after that depends on where you send them:</p>
+      <ul>
+        <li><strong>Spaces:</strong> not end-to-end encrypted. Messages and files are stored on the operator's servers and can technically be accessed by the operator.</li>
+        <li><strong>Encrypted direct messages:</strong> this is the default when you start a direct message. Messages, files, and file names are encrypted in your browser, and only you and the person you are messaging have the keys to read them.</li>
+        <li><strong>Unencrypted direct messages:</strong> if you turn encryption off when starting a chat, it is marked "Not end-to-end encrypted" and the operator can technically read it, as in a space.</li>
+      </ul>
+      <p>End-to-end encryption has limits you should know about:</p>
+      <ul>
+        <li>The operator can still see who you message, when, and roughly how much you send.</li>
+        <li>If someone gets your private key or your recovery code, they may be able to read your past messages as well as new ones.</li>
+        <li>The encryption runs in code that the operator's website sends to your browser, so you are trusting the operator to send unmodified code.</li>
+        <li>The Service warns you if the other person's security key changes. To be sure that nobody is intercepting a chat, compare security numbers with them in person or over another service.</li>
+        <li>If you lose both your device and your recovery code, we cannot recover your encrypted messages.</li>
+      </ul>
+      <p>Do not share information in spaces or unencrypted chats that you would not want the operator to see.</p>
     </section>
 
     <section>
@@ -116,16 +135,18 @@
       <ul>
         <li>We keep your account and profile data for as long as your account is active.</li>
         <li>Email addresses are kept while needed for account verification, account recovery, prevent account abuse or important service messages. Temporary verification tokens are deleted or invalidated after use or expiration.</li>
-        <li>Messages are kept until they are deleted, the chat or space they belong to is deleted, or your account is deleted, unless we need to keep them longer to comply with law or resolve abuse reports.</li>
+        <li>Messages stay available until they are deleted, the chat or space they belong to is deleted, or the account that sent them is deleted.</li>
+        <li>When you delete a message in a space, it is hidden from everyone, but a copy may stay on the operator's server. When you delete a direct message, its text is erased. Files attached to deleted messages can no longer be opened by users, but may also stay on the server.</li>
+        <li>If you want remaining copies erased, contact the operator. We may need to keep some data longer to comply with law or resolve abuse reports.</li>
         <li>Server logs are kept for a limited period for security and troubleshooting.</li>
         <li>Deleted data may remain in backups for a limited time before it is overwritten.</li>
       </ul>
-      <p>When you delete your account, your profile and sign-in data are removed. Messages you sent in shared spaces may remain visible to other members unless you delete them first, and may be shown as coming from a deleted user.</p>
+      <p>When you delete your account, your profile, email address, and sign-in data are removed, along with the backup of your private key. Spaces you own are deleted, and messages you sent are deleted as described above. We keep a basic record that includes your username and public encryption keys. The username record prevents someone else from taking over your identity, and the public keys let people you messaged keep reading their own side of the chat.</p>
     </section>
 
     <section>
       <h2>11. Security</h2>
-      <p>We use reasonable technical and organizational measures to protect your information, including hashed passwords, token-based authentication, and support for passkeys. No system is completely secure. Help protect your account by using a strong, unique password or a passkey, keeping app tokens and webhook URLs secret, and signing out on shared devices.</p>
+      <p>We use reasonable technical and organizational measures to protect your information, including hashed passwords, token-based authentication, support for passkeys, and end-to-end encryption for direct messages. No system is completely secure. Help protect your account by using a strong, unique password or a passkey, storing your recovery code somewhere safe, keeping app tokens and webhook URLs secret, and signing out on shared devices.</p>
     </section>
 
     <section>
@@ -161,7 +182,7 @@
     <section>
       <h2>16. Contact</h2>
       <p>Questions or requests about your privacy should be sent to the operator of the Hymenia instance you use.</p>
-      <p>On this instance, you can contact the operator at <a href="mailto:hi@afkdev.me">hi@afkdev.me</a>.</p>
+      <p>On the main instance (https://hymenia.com and https://api.hymenia.com), you can contact the operator at <a href="mailto:hi@afkdev.me">hi@afkdev.me</a>.</p>
     </section>
   </main>
 </div>

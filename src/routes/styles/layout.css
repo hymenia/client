@@ -7,6 +7,29 @@
   overflow: hidden;
   border-radius: var(--radius-large);
 }
+
+.sveltekit-body:has(> .policy-banner) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.policy-banner + .app-layout {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.policy-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--accent-soft);
+  font-size: var(--font-size-small);
+}
+.policy-banner p {
+  margin: 0;
+}
 .app-layout.resizing {
   cursor: col-resize;
   user-select: none;

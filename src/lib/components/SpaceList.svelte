@@ -12,6 +12,7 @@
     width = 140,
     selectedSpaceId = null,
     dmActive = false,
+    dmUnread = 0,
     createErr = '',
     joinErr = '',
     joinSuccess = '',
@@ -44,6 +45,9 @@
   >
     <Mail size={16} />
     <span class="space-name">Messages</span>
+    {#if dmUnread}
+      <span class="unread-badge">{dmUnread > 99 ? '99+' : dmUnread}</span>
+    {/if}
   </button>
 
   <button

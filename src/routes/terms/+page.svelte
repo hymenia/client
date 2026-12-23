@@ -7,16 +7,15 @@
   <main class="legal-card">
     <a class="theme-btn" href="/">back home</a>
     <h1>Terms of Service</h1>
-    <p class="legal-updated">Effective <time datetime="2026-10-03">October 3, 2026</time></p>
+    <p class="legal-updated">Effective <time datetime="2026-12-23">December 23, 2026</time></p>
 
 <section>
-  <p>Note: We are not lawyers. These Terms of Service were written with the assistance a Large Language Model (LLM) for completeness.</p>
+  <p>Note: We are not lawyers. These Terms of Service were written with the assistance of a Large Language Model (LLM) for completeness.</p>
 </section>
 <hr>
     <section>
       <h2>1. About these terms</h2>
-      <p></p>
-      <p>These Terms of Service ("Terms") govern your access to and use of Hymenia, including the web client, spaces, chats, text messaging, voice features, profiles, invites, apps, webhooks, and any related APIs (together, the "Service").</p>
+      <p>These Terms of Service ("Terms") govern your access to and use of Hymenia, including the web client, spaces, chats, direct messages, voice features, profiles, invites, apps, webhooks, and any related APIs (together, the "Service").</p>
       <p>Hymenia can be operated by different people or organizations. The "operator" is whoever runs the Hymenia instance you are using. References to "we", "us", or "our" mean that operator. By creating an account or using the Service, you agree to these Terms and to our <a href="/privacy">Privacy Policy</a>. If you do not agree, do not use the Service.</p>
     </section>
 
@@ -30,8 +29,9 @@
       <h2>3. Your account</h2>
       <ul>
         <li>You must provide accurate information when you register and keep it reasonably up to date.</li>
-        <li>You are responsible for keeping your password, passkeys, authentication devices, and any app or webhook tokens secure and confidential.</li>
+        <li>You are responsible for keeping your password, passkeys, recovery code, authentication devices, and any app or webhook tokens secure and confidential.</li>
         <li>You are responsible for all activity that happens through your account, apps, and webhooks, whether or not you authorized it.</li>
+        <li>Your recovery code is the only way to open your end-to-end encrypted messages on a new device. The operator does not have it and cannot reset it. If you lose it and your device, or reset your encryption key, your earlier encrypted messages cannot be recovered.</li>
         <li>Notify the operator promptly if you believe your account or credentials have been compromised.</li>
         <li>Usernames may not impersonate other people or organizations, infringe on trademarks, or be offensive. The operator may reclaim or change usernames that violate these Terms.</li>
         <li>You may not sell, transfer, or share your account with others.</li>
@@ -40,10 +40,11 @@
 
     <section>
       <h2>4. Your content</h2>
-      <p>"Content" means anything you submit to the Service, including messages, profile details, display names, bios, avatars, space and chat names, and data sent through apps or webhooks.</p>
+      <p>"Content" means anything you submit to the Service, including messages, files, profile details, display names, bios, avatars, space and chat names, and data sent through apps or webhooks.</p>
       <p>You retain ownership of your Content. You grant the operator a worldwide, non-exclusive, royalty-free license to host, store, copy, process, transmit, and display your Content solely as needed to operate, maintain, secure, and provide the Service. This license ends when your Content is deleted from the Service, except for copies kept in backups for a limited time, copies retained to comply with law, and Content that other users have already shared or quoted.</p>
       <p>You confirm that you have the rights needed to submit your Content and that it does not violate these Terms or any law.</p>
       <p>Content you post in a space is visible to the other members of that space, and to any apps or integrations added to it. Members can copy, screenshot, or forward what they see, and deleting a message may not remove every copy.</p>
+      <p>Direct messages are visible to the person you send them to, who can also copy or share them. They are end-to-end encrypted unless you turn encryption off when starting the chat. The <a href="/privacy">Privacy Policy</a> explains what encryption does and does not protect.</p>
     </section>
 
     <section>
@@ -70,7 +71,8 @@
       <h2>6. Spaces and moderation</h2>
       <p>Spaces are created and managed by users. Space owners and administrators may set their own rules, manage roles, create invite links, add apps, and remove or restrict members. Those rules apply in addition to these Terms, not instead of them.</p>
       <p>The operator may review, remove, or restrict access to Content, and may restrict or suspend accounts or spaces, when it reasonably believes this is needed to enforce these Terms, protect users or the Service, or comply with law. The operator is not obliged to monitor Content and is not responsible for Content posted by users.</p>
-      <p>If you see Content or behavior that breaks these Terms, report it to the space's administrators or to the operator.</p>
+      <p>These Terms also apply to direct messages. The operator cannot read end-to-end encrypted messages, so it can only act on them using what a participant chooses to share and other information it holds, such as account details.</p>
+      <p>If you see Content or behavior that breaks these Terms, report it to the space's administrators or to the operator. For direct messages, contact the operator using the details in section 20.</p>
     </section>
 
     <section>
@@ -81,7 +83,7 @@
     <section>
       <h2>8. Apps, webhooks, and developer features</h2>
       <ul>
-        <li>If you create a app or webhook, you are responsible for its behavior and for all Content it sends, and it must follow these Terms.</li>
+        <li>If you create an app or webhook, you are responsible for its behavior and for all Content it sends, and it must follow these Terms.</li>
         <li>Keep app tokens and webhook URLs secret. Anyone who has them can act as your app or post through your webhook. Regenerate or delete them immediately if they are exposed.</li>
         <li>Apps may only collect, store, or use data from spaces as needed for the functions they clearly tell users about. They must respect requests to delete data and must not sell or misuse user data.</li>
         <li>Space administrators decide which apps to approve. Give apps only the access they actually need.</li>
@@ -92,7 +94,7 @@
 
     <section>
       <h2>9. Voice features</h2>
-      <p>Voice calls may connect your device directly to other participants. This means your IP address may be visible to them and to the network services used to set up the connection. Do not record or rebroadcast voice conversations without the consent of all participants where the law requires it. See the <a href="/privacy">Privacy Policy</a> for details.</p>
+      <p>Voice calls are routed through the operator's voice server, which receives your IP address and call audio. Network services used to set up the connection may also see your IP address. Do not record or rebroadcast voice conversations without the consent of all participants where the law requires it. See the <a href="/privacy">Privacy Policy</a> for details.</p>
     </section>
 
     <section>
@@ -114,12 +116,12 @@
 
     <section>
       <h2>13. Availability and changes to the Service</h2>
-      <p>The Service is provided on an "as available" basis. Features may change, be interrupted, limited, or removed at any time, with or without notice. The operator may perform maintenance, set storage or usage limits, and change or discontinue the Service. You are responsible for keeping your own copies of any Content you want to keep.</p>
+      <p>The Service is provided on an "as available" basis. Features may change, be interrupted, limited, or removed at any time, with or without notice. The operator may perform maintenance, set storage or usage limits, and change or discontinue the Service. You are responsible for keeping your own copies of any Content you want to keep, including encrypted messages.</p>
     </section>
 
     <section>
       <h2>14. Suspension and termination</h2>
-      <p>You may stop using the Service at any time and may ask the operator to delete your account.</p>
+      <p>You may stop using the Service at any time and may delete your account in settings or ask the operator to delete it.</p>
       <p>The operator may suspend or terminate your access, with or without notice, if you breach these Terms, if your use creates risk or legal exposure for the operator or other users, if required by law, or if the Service is discontinued. Where reasonable and lawful, the operator will try to tell you why.</p>
       <p>When your account is terminated, your right to use the Service ends. Sections that by their nature should continue to apply will survive termination, including the retained-copy terms in section 4 and sections 11 and 15 through 19.</p>
     </section>
@@ -143,7 +145,7 @@
 
     <section>
       <h2>18. Changes to these Terms</h2>
-      <p>The operator may update these Terms from time to time. When changes are material, the operator will make reasonable efforts to give notice, for example by updating the effective date above or announcing the change in the Service. Changes take effect when posted unless stated otherwise. If you keep using the Service after changes take effect, you accept the revised Terms. If you do not agree, stop using the Service.</p>
+      <p>The operator may update these Terms from time to time. When changes are material, the operator will make reasonable efforts to give notice, for example by updating the effective date above or announcing the change in the Service. Changes take effect when posted unless stated otherwise. If you keep using the Service after changes take effect, you accept the revised Terms. If you do not agree, stop using the Service. You can delete your account in settings.</p>
     </section>
 
     <section>

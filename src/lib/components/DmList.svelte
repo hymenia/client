@@ -3,13 +3,15 @@
   import { presenceClass } from '$lib/presence.js';
   import { presenceByActor } from '$lib/stores.js';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+  import Lock from '@lucide/svelte/icons/lock';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
   import { tick } from 'svelte';
 
-  let { width, dms = [], activeId = null, dmErr = '', onOpen, onStart, onBack } = $props();
+  let { width, dms = [], activeId = null, dmErr = '', unreadCounts = {}, onOpen, onStart, onBack } = $props();
 
   let username = $state('');
+  let encrypted = $state(true);
   let showNewDm = $state(false);
 
   function avatar(dm) {
@@ -20,11 +22,12 @@
     e.preventDefault();
     const name = username.trim();
     if (!name) return;
-    await onStart?.(name);
+    await onStart?.(name, encrypted);
     await tick();
     if (!dmErr) {
       showNewDm = false;
       username = '';
+      encrypted = true;
     }
   }
 </script>
@@ -55,10 +58,14 @@
           <img
             src={avatar(dm)}
             alt=""
-            class={`dm-avatar ${presenceClass(dm.actorId || dm.id, $presenceByActor)}`}
-            title={$presenceByActor[dm.actorId || dm.id]?.status || ''}
+            class={`dm-avatar ${presenceClass(dm.actorId, $presenceByActor)}`}
+            title={$presenceByActor[dm.actorId]?.status || ''}
           />
-          <span>{dm.display_name || dm.username}</span>
+          <span>{dm.displayName || dm.username}</span>
+          {#if dm.encrypted}<Lock size={12} aria-label="End-to-end encrypted" />{/if}
+          {#if unreadCounts[dm.id]}
+            <span class="unread-badge">{unreadCounts[dm.id] > 99 ? '99+' : unreadCounts[dm.id]}</span>
+          {/if}
         </button>
       </li>
     {:else}
@@ -84,6 +91,14 @@
         <input type="text" bind:value={username} placeholder="Username" autocomplete="off" />
         <button type="submit"><Plus size={16} /></button>
       </form>
+      <label class="setting-toggle dm-encrypt-toggle">
+        <input type="checkbox" bind:checked={encrypted} />
+        End-to-end encrypted
+      </label>
+      <details class="dm-encrypt-info">
+        <summary>What does this mean?</summary>
+        <p>End-to-end encrypted means only you and the recipient can read your/their messages, not even us. If their security key changes, we'll warn you.</p>
+      </details>
       {#if dmErr}
         <div class="empty-item err">{dmErr}</div>
       {/if}

@@ -2,7 +2,7 @@ const STORAGE_KEY = "theme-token-overrides";
 const STYLE_ID = "token-overrides";
 
 const LIGHT = {
-    "--background": "linear-gradient(135deg, #eeeeee, #d1dfc2)",
+    "--background": "#eee",
     "--panel": "rgba(255, 255, 255, 0.55)",
     "--panel-soft": "rgba(240, 240, 240, 0.6)",
     "--panel-solid": "rgba(255, 255, 255, 0.85)",
@@ -43,7 +43,7 @@ const LIGHT = {
 
 const DARK = {
     ...LIGHT,
-    "--background": "linear-gradient(135deg, #23330d, #0d3325)",
+    "--background": "#333",
     "--panel": "rgba(69, 69, 69, 0.6)",
     "--panel-soft": "rgba(80, 80, 80, 0.6)",
     "--panel-solid": "rgba(69, 69, 69, 0.85)",

@@ -5,12 +5,16 @@
       createChat,
       createSpace,
       deleteMessage,
+      editDmMessage,
+      editMessage,
       fetchChats,
       fetchMessages,
       fetchSpaces,
       logout as logoutRequest,
+      sendDmMessage,
       sendMessage,
-      uploadAttachment
+      uploadAttachment,
+      uploadDmAttachment
   } from '$lib/api.js';
   import {
       closeSocket,
@@ -22,16 +26,30 @@
   import AdminPanel from '$lib/components/AdminPanel.svelte';
   import Chatbar from '$lib/components/Chatbar.svelte';
   import ChatList from '$lib/components/ChatList.svelte';
+  import DmSecurity from '$lib/components/DmSecurity.svelte';
   import DmList from '$lib/components/DmList.svelte';
   import HomePage from '$lib/components/HomePage.svelte';
   import InviteDialog from '$lib/components/InviteDialog.svelte';
   import MemberList from '$lib/components/MemberList.svelte';
+  import PolicyBanner from '$lib/components/PolicyBanner.svelte';
   import ProfileDialog from '$lib/components/ProfileDialog.svelte';
   import ReportDialog from '$lib/components/ReportDialog.svelte';
   import SettingsModal from '$lib/components/SettingsModal.svelte';
   import SpaceList from '$lib/components/SpaceList.svelte';
   import VoiceBar from '$lib/components/VoiceBar.svelte';
   import { API_BASE } from '$lib/config.js';
+  import { encryptFile } from '$lib/dmCrypto.js';
+  import {
+      clearDmKeys,
+      decryptDmMessage,
+      dmKeys,
+      encryptForDm,
+      initDmKeys,
+      loadConversation,
+      plainConversation,
+      trustConversation,
+      usesUnknownKey
+  } from '$lib/dmKeys.svelte.js';
   import { fetchDms, openDm } from '$lib/dms.js';
   import { mapServerMessage } from '$lib/messageShape.js';
   import {
@@ -70,6 +88,7 @@
   let showMembers = $state(true);
   let selectedSpaceId = $state(null);
   let selectedChatId = $state(null);
+  let selectedIsDm = $state(false);
   let hasOlder = $state(false);
   let loadingOlder = $state(false);
   let spaceSelectionRequest = 0;
@@ -113,6 +132,20 @@
   let dmMode = $state(false);
   let dms = $state([]);
   let dmErr = $state('');
+  let conversation = $state.raw(null);
+  let dmEvents = Promise.resolve();
+  let activeDm = $derived(selectedIsDm ? dms.find((dm) => dm.id === selectedChatId) : null);
+  let dmBlockedReason = $derived.by(() => {
+    if (!selectedIsDm) return '';
+    if (activeDm?.isActive === false) return 'This account no longer exists';
+    if (activeDm?.encrypted === false) return conversation ? '' : 'Loading...';
+    if (dmKeys.status === 'locked') return 'Unlock your DMs to send messages';
+    if (dmKeys.status !== 'ready' || !conversation) return 'Setting up encryption...';
+    if (conversation.keyChanged) return 'Check the security key change first';
+    if (!conversation.activeKeyId) return 'You can\'t send messages to this user yet';
+    return '';
+  });
+  let dmUnread = $derived(dms.reduce((total, dm) => total + (unreadCounts[dm.id] || 0), 0));
 
   function handleSpaceClick(spaceId) {
     selectSpace(spaceId);
@@ -156,12 +189,12 @@
 
     try {
       const data = await acceptInvite($auth.token, code);
-      joinSuccess = data.alreadyMember
-        ? `You're already in ${data.space.name}`
-        : `Joined ${data.space.name}!`;
       joinCode = '';
       await loadSpaces();
-      if (data.space?.id) selectSpace(data.space.id);
+      // the server only returns the space id, so the name comes from the refreshed list
+      const name = $spacesStore.find((space) => space.id === data.spaceId)?.name ?? 'the space';
+      joinSuccess = data.alreadyMember ? `You're already in ${name}` : `Joined ${name}!`;
+      if (data.spaceId) selectSpace(data.spaceId);
     } catch (e) {
       joinErr = e.message;
     }
@@ -225,6 +258,7 @@
     dmMode = false;
     selectedSpaceId = spaceId;
     selectedChatId = null;
+    selectedIsDm = false;
     hasOlder = false;
     loadingOlder = false;
     chatsStore.set([]);
@@ -275,23 +309,38 @@
     loadingOlder = false;
     hasOlder = false;
     selectedChatId = chat.id;
+    selectedIsDm = chat.type === 'dm';
     clearUnread(chat.id);
-    if (restoreLastLocation && typeof localStorage !== 'undefined') {
+    if (!selectedIsDm && restoreLastLocation && typeof localStorage !== 'undefined') {
       localStorage.setItem('last-chat-id', String(chat.id));
     }
     replyingTo = null;
+    conversation = null;
+    chatError = '';
 
     msgs.set([]);
     try {
+      if (chat.type === 'dm') {
+        const loaded = await loadDmConversation(chat.id);
+        if (requestId !== chatSelectionRequest) return;
+        conversation = loaded;
+      }
       // flip it so newest is at the bottom of the page
-      const data = await fetchMessages($auth.token, chat.id);
+      const data = await fetchMessages($auth.token, chat.id, undefined, chat.type === 'dm');
       if (requestId !== chatSelectionRequest || String(selectedChatId) !== String(chat.id)) return;
+      const page = chat.type === 'dm' ? await decryptPage(data.messages) : data.messages;
+      if (requestId !== chatSelectionRequest) return;
       hasOlder = data.hasMore;
-      msgs.set(data.messages.slice().reverse());
+      const loadedIds = new Set(page.map((message) => message.id));
+      msgs.update((live) => [
+        ...page.slice().reverse(),
+        ...live.filter((message) => !loadedIds.has(message.id))
+      ]);
       scroll();
     } catch (e) {
       if (requestId === chatSelectionRequest) {
         console.error('failed to load message history', e);
+        chatError = e.message;
       }
     }
 
@@ -316,14 +365,15 @@
       const data = await fetchMessages($auth.token, chatId, {
         createdAt: oldest.createdAt,
         id: oldest.id
-      });
+      }, selectedIsDm);
+      const page = selectedIsDm ? await decryptPage(data.messages) : data.messages;
       if (
         requestId !== olderMessagesRequest ||
         String(selectedChatId) !== String(chatId) ||
         String($msgs[0]?.id) !== String(oldest.id)
       ) return;
       hasOlder = data.hasMore;
-      const older = data.messages.slice().reverse();
+      const older = page.slice().reverse();
       if (older.length > 0) {
         const prevHeight = box?.scrollHeight || 0;
         const prevTop = box?.scrollTop || 0;
@@ -389,7 +439,81 @@
     }
   }
 
+  // the peer comes from the dm list, which a push from a new contact may have outdated
+  async function loadDmConversation(dmId) {
+    if (!dms.some((dm) => dm.id === dmId)) await loadDms();
+    const dm = dms.find((item) => item.id === dmId);
+    if (!dm) throw new Error('Direct message not found');
+    return dm.encrypted ? loadConversation($auth.token, dmId, dm.actorId) : plainConversation(dmId);
+  }
+
+  const decryptPage = (page) => Promise.all(page.map((message) => decryptDmMessage(conversation, message)));
+
+  function reloadDm() {
+    if (selectedIsDm && selectedChatId) selectChat({ id: selectedChatId, type: 'dm' });
+  }
+
+  function acceptNewKey() {
+    conversation = trustConversation(conversation);
+    reloadDm();
+  }
+
+  function queueDm(action) {
+    dmEvents = dmEvents.then(action).catch((e) => console.error('failed to handle dm event', e));
+  }
+
+  async function handleDmEvent(data) {
+    const isOpen = () => String(data.chatId) === String(selectedChatId);
+    if (!isOpen() || !conversation) return;
+    let message = mapServerMessage(data);
+    if (usesUnknownKey(conversation, message)) {
+      const refreshed = await loadDmConversation(data.chatId);
+      if (!isOpen()) return;
+      conversation = refreshed;
+    }
+    message = await decryptDmMessage(conversation, message);
+    if (!isOpen()) return;
+    if (data.event === 'message.updated') {
+      msgs.update((items) => items.map((item) => (item.id === message.id ? message : item)));
+    } else {
+      appendMessage(message);
+    }
+  }
+
+  function appendMessage(message) {
+    const stick = nearBottom();
+    msgs.update((items) => (items.some((item) => item.id === message.id) ? items : [...items, message]));
+    if (stick) scroll();
+  }
+
+  async function sendToDm(target, id, payload, send) {
+    if (target?.plain) return send({ content: payload.text });
+    const encrypted = await encryptForDm(target, id, payload);
+    try {
+      return await send({ id, encrypted });
+    } catch (error) {
+      if (error.code === 'KEY_CHANGED') {
+        await initDmKeys($auth.token);
+        reloadDm();
+      }
+      throw error;
+    }
+  }
+
   function openDmMode() {
+    if (!dmMode) {
+      // close the open chat, and drop any load still in flight for it,
+      // otherwise the composer would keep posting to the old channel
+      spaceSelectionRequest += 1;
+      chatSelectionRequest += 1;
+      olderMessagesRequest += 1;
+      leaveTextChatRooms($chatsStore);
+      selectedChatId = null;
+      hasOlder = false;
+      loadingOlder = false;
+      replyingTo = null;
+      msgs.set([]);
+    }
     dmMode = true;
     dmErr = '';
     selectedSpaceId = null;
@@ -397,10 +521,10 @@
     loadDms();
   }
 
-  async function startDm(username) {
+  async function startDm(username, encrypted) {
     dmErr = '';
     try {
-      const data = await openDm($auth.token, username);
+      const data = await openDm($auth.token, username, encrypted);
       await loadDms();
       selectDm({ id: data.id, type: 'dm' });
     } catch (e) {
@@ -419,7 +543,17 @@
     if ($auth.user && $auth.user.email_verified === false) {
       throw new Error('Please verify your email address to send attachments');
     }
-    await uploadAttachment($auth.token, selectedChatId, file);
+    const target = conversation;
+    if (!selectedIsDm || target?.plain) {
+      await uploadAttachment($auth.token, selectedChatId, file, selectedIsDm);
+      return;
+    }
+    const id = crypto.randomUUID();
+    const { data, key, iv } = await encryptFile(await file.arrayBuffer());
+    const sealedFile = { name: file.name.slice(0, 255), type: file.type || 'application/octet-stream', key, iv };
+    await sendToDm(target, id, { text: '', file: sealedFile }, ({ encrypted }) =>
+      uploadDmAttachment($auth.token, target.dmId, id, encrypted, data)
+    );
   }
 
   onMount(async () => {
@@ -440,6 +574,8 @@
       auth.update((current) => ({ ...current, user: { ...current.user, ...profile } }));
     }
     loadSpaces();
+    initDmKeys($auth.token).then(reloadDm);
+    loadDms();
   });
 
   $effect(() => {
@@ -454,7 +590,13 @@
       onMessage: (data) => {
         const chatId = data.chatId ?? data.chat_id;
         if (data.event === 'message.deleted' || data.event === 'message_deleted') {
-          if (String(chatId) === String(selectedChatId)) markMessageDeleted(data.id);
+          queueDm(() => {
+            if (String(chatId) === String(selectedChatId)) markMessageDeleted(data.id);
+          });
+          return;
+        }
+        if (data.isDm && data.event === 'message.updated') {
+          queueDm(() => handleDmEvent(data));
           return;
         }
         if (data.event === 'message.updated' || data.event === 'message_edited') {
@@ -469,14 +611,17 @@
           }
           return;
         }
+        // refresh the list so new conversations appear and active ones move up
+        if (data.isDm) loadDms();
         if (chatId && String(chatId) !== String(selectedChatId)) {
           incrementUnread(chatId);
           return;
         }
-        // only jump down when the reader was already near the bottom
-        const stick = nearBottom();
-        msgs.update((m) => [...m, mapServerMessage(data)]);
-        if (stick) scroll();
+        if (data.isDm) {
+          queueDm(() => handleDmEvent(data));
+          return;
+        }
+        appendMessage(mapServerMessage(data));
       }
     });
   });
@@ -504,7 +649,7 @@
   }
 
   async function deleteChatMessage(message) {
-    await deleteMessage($auth.token, message.id);
+    await deleteMessage($auth.token, message.id, selectedIsDm);
     markMessageDeleted(message.id);
   }
 
@@ -525,16 +670,14 @@
   }
 
   async function editChatMessage(message, content) {
-    const res = await fetch(`${API_BASE}/messages/${message.id}`, {
-      method: 'PATCH',
-      headers: {
-        'content-type': 'application/json',
-        Authorization: `Bearer ${$auth.token}`
-      },
-      body: JSON.stringify({ content })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Could not edit message');
+    if (selectedIsDm) {
+      const { message: saved } = await sendToDm(conversation, message.id, { text: content, file: message.file }, (body) =>
+        editDmMessage($auth.token, message.id, body)
+      );
+      applyMessageEdit(message.id, content, saved.editedAt);
+      return;
+    }
+    const data = await editMessage($auth.token, message.id, content);
     applyMessageEdit(message.id, data.message?.content, data.message?.editedAt);
   }
 
@@ -596,7 +739,15 @@
       payload.reply_to_id = replyingTo.id;
     }
     try {
-      await sendMessage($auth.token, selectedChatId, payload.content, payload.reply_to_id);
+      if (selectedIsDm) {
+        const text = txt.trim();
+        // checked here because the server cannot see how long the text is
+        if (text.length > 4000) throw new Error('Messages are limited to 4000 characters');
+        const target = conversation;
+        await sendToDm(target, crypto.randomUUID(), { text }, (body) => sendDmMessage($auth.token, target.dmId, body));
+      } else {
+        await sendMessage($auth.token, selectedChatId, payload.content, payload.reply_to_id);
+      }
       txt = '';
       replyingTo = null;
     } catch (e) {
@@ -611,6 +762,8 @@
       console.error('failed to invalidate server session during logout', e);
     }
     clearPresence();
+    clearDmKeys();
+    conversation = null;
     spaceSelectionRequest += 1;
     chatSelectionRequest += 1;
     olderMessagesRequest += 1;
@@ -622,6 +775,7 @@
     msgs.set([]);
     selectedSpaceId = null;
     selectedChatId = null;
+    selectedIsDm = false;
     dmMode = false;
     dms = [];
     goto('/login');
@@ -657,6 +811,7 @@
 <svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} />
 
 {#if $auth.token}
+  <PolicyBanner onOpenSettings={openSettings} />
   <div class="app-layout" class:resizing={columns.resizing} data-mobile-view={mobileView}>
     <SpaceList
       width={columns.spacesWidth}
@@ -673,6 +828,7 @@
         handleSpaceClick(space.id);
       }}
       dmActive={dmMode}
+      {dmUnread}
       bind:newSpaceName
       bind:newSpaceVisibility
       bind:joinCode
@@ -687,8 +843,10 @@
         {dms}
         activeId={selectedChatId}
         {dmErr}
+        {unreadCounts}
         onOpen={selectDm}
         onStart={startDm}
+        onBack={backToSpaces}
       />
     {:else}
       <ChatList
@@ -735,6 +893,15 @@
 
       <VoiceBar bind:this={voiceBar} bind:voiceChatId />
 
+      {#if dmMode}
+        <DmSecurity
+          {conversation}
+          peerName={activeDm?.displayName || activeDm?.username}
+          onUnlocked={reloadDm}
+          onTrust={acceptNewKey}
+        />
+      {/if}
+
       <Chatbar
         msgs={$msgs}
         bind:txt
@@ -753,8 +920,10 @@
         canDeleteAny={canManageSpace}
         onDelete={deleteChatMessage}
         onEdit={editChatMessage}
-        onReport={reportChatMessage}
-        onReact={toggleReaction}
+        canReply={!selectedIsDm}
+        disabledReason={dmBlockedReason}
+        onReport={selectedIsDm ? undefined : reportChatMessage}
+        onReact={selectedIsDm ? undefined : toggleReaction}
         emailVerified={$auth.user?.email_verified ?? true}
         {chatError}
       />

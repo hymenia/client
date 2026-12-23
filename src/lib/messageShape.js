@@ -23,6 +23,7 @@ export function mapServerMessage(row, { nested = false } = {}) {
         senderIsApp: !!row.sender_is_bot,
         webhookId: row.webhook_id ?? null,
         content: row.deleted_at ? "" : (row.content ?? ""),
+        encrypted: row.encrypted ?? null,
         replyTo,
         attachments: nested ? [] : (row.attachments ?? []),
         reactions: nested ? [] : (row.reactions ?? []),

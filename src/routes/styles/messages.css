@@ -563,6 +563,103 @@ img.emoji {
     background: var(--accent-soft);
 }
 
+.dm-encrypt-toggle {
+    padding: 10px 8px;
+}
+
+.dm-encrypt-info {
+    padding: 0 8px 10px;
+    color: var(--text-muted);
+    font-size: var(--font-size-small);
+}
+
+.dm-encrypt-info summary {
+    cursor: pointer;
+}
+
+.dm-encrypt-info p {
+    margin: 8px 0 0;
+}
+
+.dm-security {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: var(--font-size-small);
+}
+
+.dm-security p {
+    margin: 0;
+}
+
+.dm-security form,
+.dm-security-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dm-security input {
+    width: 320px;
+    max-width: 100%;
+    height: var(--field-height);
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--font-size);
+    box-sizing: border-box;
+}
+
+.dm-security input::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+}
+
+.dm-security code {
+    user-select: all;
+    overflow-wrap: anywhere;
+}
+
+.dm-security-warn {
+    color: var(--danger);
+}
+
+.dm-security-ok,
+.msg-decrypt-error {
+    color: var(--text-muted);
+}
+
+.dm-security-error {
+    margin: 0;
+    padding: 4px 16px;
+    color: var(--danger);
+    font-size: var(--font-size-small);
+}
+
+.dm-item-entry {
+    position: relative;
+}
+
+.dm-item-entry .unread-badge {
+    position: absolute;
+    top: 2px;
+    left: 14px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9px;
+}
+
+.dm-item .unread-badge {
+    margin-left: auto;
+}
+
 .dm-avatar {
     width: 28px;
     height: 28px;

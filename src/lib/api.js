@@ -1,7 +1,7 @@
 import { API_BASE } from './config.js';
 import { mapServerMessage } from './messageShape.js';
 
-async function request(path, { method = 'GET', token, body, fallback = 'Request failed' } = {}) {
+export async function request(path, { method = 'GET', token, body, fallback = 'Request failed' } = {}) {
   let res;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -17,7 +17,7 @@ async function request(path, { method = 'GET', token, body, fallback = 'Request 
     throw new Error('Could not reach server');
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || fallback);
+  if (!res.ok) throw Object.assign(new Error(data.error || fallback), { code: data.code });
   return data;
 }
 
@@ -31,14 +31,21 @@ export const fetchChats = async (token, spaceId) => {
   return (data.chats || []).map((chat) => ({ ...chat, type: chat.type || 'text' }));
 };
 
-export async function fetchMessages(token, chatId, before) {
+// dms and space chats have separate endpoints but share the same message format
+const messagesPath = (chatId, isDm) =>
+  isDm ? `/dms/${encodeURIComponent(chatId)}/messages` : `/messages/chats/${encodeURIComponent(chatId)}`;
+
+const messagePath = (messageId, isDm) =>
+  `${isDm ? '/dms/messages' : '/messages'}/${encodeURIComponent(messageId)}`;
+
+export async function fetchMessages(token, chatId, before, isDm = false) {
   const params = new URLSearchParams();
   if (before) {
     params.set('before', before.createdAt);
     params.set('beforeId', before.id);
   }
   const query = params.size > 0 ? `?${params}` : '';
-  const data = await request(`/messages/chats/${encodeURIComponent(chatId)}${query}`, {
+  const data = await request(`${messagesPath(chatId, isDm)}${query}`, {
     token,
     fallback: 'Could not load messages'
   });
@@ -74,19 +81,58 @@ export const acceptInvite = (token, code) =>
 export const logout = (token) =>
   request('/auth/logout', { method: 'POST', token, fallback: 'Could not log out' });
 
-export const deleteMessage = (token, messageId) =>
-  request(`/messages/${encodeURIComponent(messageId)}`, { method: 'DELETE', token, fallback: 'Could not delete message' });
+export const editMessage = (token, messageId, content) =>
+  request(messagePath(messageId, false), {
+    method: 'PATCH',
+    token,
+    body: { content },
+    fallback: 'Could not edit message'
+  });
+
+export const deleteMessage = (token, messageId, isDm = false) =>
+  request(messagePath(messageId, isDm), { method: 'DELETE', token, fallback: 'Could not delete message' });
+
+export const sendDmMessage = (token, dmId, body) =>
+  request(messagesPath(dmId, true), {
+    method: 'POST',
+    token,
+    body,
+    fallback: 'Could not send message'
+  });
+
+export const editDmMessage = (token, messageId, body) =>
+  request(messagePath(messageId, true), {
+    method: 'PATCH',
+    token,
+    body,
+    fallback: 'Could not edit message'
+  });
 
 export const sendMessage = (token, chatId, content, replyToId) =>
-  request(`/messages/chats/${encodeURIComponent(chatId)}`, {
+  request(messagesPath(chatId, false), {
     method: 'POST',
     token,
     body: { content, ...(replyToId ? { replyToId } : {}) },
     fallback: 'Could not send message'
   });
 
-export async function uploadAttachment(token, chatId, file) {
-  const res = await fetch(`${API_BASE}/chats/${chatId}/attachments`, {
+export async function uploadDmAttachment(token, dmId, id, encrypted, data) {
+  const res = await fetch(`${API_BASE}/dms/${encodeURIComponent(dmId)}/attachments`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/octet-stream',
+      'X-Message-Id': id,
+      'X-Encrypted-Payload': JSON.stringify(encrypted)
+    },
+    body: data
+  });
+  const result = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(result.error || 'Could not upload attachment'), { code: result.code });
+}
+
+export async function uploadAttachment(token, chatId, file, isDm = false) {
+  const res = await fetch(`${API_BASE}/${isDm ? 'dms' : 'chats'}/${encodeURIComponent(chatId)}/attachments`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,

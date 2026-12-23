@@ -24,14 +24,17 @@
     onProfileClick = undefined,
     currentUsername = null,
     canDeleteAny = false,
+    canReply = true,
     onDelete = undefined,
     onEdit = undefined,
     onReport = undefined,
     onReact = undefined,
     emailVerified = true,
+    disabledReason = '',
     chatError = ''
   } = $props();
 
+  let blocked = $derived(!emailVerified || !!disabledReason);
   let composerEl = $state(null);
   let fileInput = $state(null);
   let uploading = $state(false);
@@ -65,7 +68,7 @@
   }
 
   function handleSend() {
-    if (!emailVerified) return;
+    if (blocked) return;
     onSend?.();
   }
 
@@ -122,7 +125,7 @@
     {onEdit}
     {onReport}
     {onReact}
-    onReply={(message) => (replyingTo = message)}
+    onReply={canReply ? (message) => (replyingTo = message) : undefined}
   />
 
   {#if replyingTo}
@@ -147,7 +150,7 @@
       type="button"
       class="attachment-btn"
       title={!emailVerified ? 'Please verify your email to attach files' : 'Attach file'}
-      disabled={uploading || !emailVerified}
+      disabled={uploading || blocked}
       onclick={() => fileInput?.click()}
     >
       <Paperclip size={16} />
@@ -158,8 +161,8 @@
       <textarea
         bind:value={txt}
         bind:this={composerEl}
-        placeholder={!emailVerified ? 'Please verify your email address to send messages' : 'Type a message'}
-        disabled={!emailVerified}
+        placeholder={!emailVerified ? 'Please verify your email address to send messages' : disabledReason || 'Type a message'}
+        disabled={blocked}
         rows="1"
         onkeydown={handleKeyDown}
         oninput={(e) => {
@@ -175,7 +178,7 @@
       <button
         type="button"
         class="emoji-toggle attachment-btn"
-        disabled={!emailVerified}
+        disabled={blocked}
         onclick={() => (showEmoji = !showEmoji)}
       >
         <Smile size={18} />
@@ -186,7 +189,7 @@
         </div>
       {/if}
     </div>
-    <button type="submit" disabled={!emailVerified || !txt.trim()}><SendHorizontal size={16} /></button>
+    <button type="submit" disabled={blocked || !txt.trim()}><SendHorizontal size={16} /></button>
   </form>
   {#if chatError}
     <div class="chat-bar-error">{chatError}</div>
