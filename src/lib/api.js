@@ -26,6 +26,9 @@ export const fetchSpaces = async (token) => {
   return data.spaces || [];
 };
 
+export const fetchMembers = async (token, spaceId) =>
+  (await request(`/spaces/${encodeURIComponent(spaceId)}/members`, { token, fallback: 'Could not load members' })).members;
+
 export const fetchChats = async (token, spaceId) => {
   const data = await request(`/chats/spaces/${encodeURIComponent(spaceId)}/chats`, { token, fallback: 'Could not load chats' });
   return (data.chats || []).map((chat) => ({ ...chat, type: chat.type || 'text' }));

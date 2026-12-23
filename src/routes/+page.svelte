@@ -8,6 +8,7 @@
       editDmMessage,
       editMessage,
       fetchChats,
+      fetchMembers,
       fetchMessages,
       fetchSpaces,
       logout as logoutRequest,
@@ -784,27 +785,23 @@
   // load the member list whenever the selected space changes
   $effect(() => {
     const id = selectedSpaceId;
-    if (!id || !$auth.token) {
-      members = [];
-      return;
-    }
-    membersLoading = true;
+    members = [];
     membersErr = '';
-    fetch(`${API_BASE}/spaces/${id}/members`, {
-      headers: { Authorization: `Bearer ${$auth.token}` }
-    })
-      .then(async (r) => {
-        const data = await r.json().catch(() => []);
-        if (!r.ok) throw new Error(data.error || 'Could not load members');
-        members = data;
+    if (!id || !$auth.token) return;
+
+    let stale = false;
+    membersLoading = true;
+    fetchMembers($auth.token, id)
+      .then((list) => {
+        if (!stale) members = list;
       })
       .catch((e) => {
-        membersErr = e.message;
-        members = [];
+        if (!stale) membersErr = e.message;
       })
       .finally(() => {
-        membersLoading = false;
+        if (!stale) membersLoading = false;
       });
+    return () => (stale = true);
   });
 </script>
 
