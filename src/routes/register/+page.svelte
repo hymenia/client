@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import ServerSwitcher from '$lib/components/ServerSwitcher.svelte';
   import { API_BASE } from '$lib/config.js';
+  import { suggestDefaultServer } from '$lib/components/DefaultServerBanner.svelte';
   import { markPolicySeen } from '$lib/components/PolicyBanner.svelte';
   import { auth } from '$lib/stores.js';
   import 'altcha';
@@ -99,6 +100,7 @@
       registered = true;
       // they just agreed to the current version
       markPolicySeen();
+      suggestDefaultServer();
     } catch (e) {
       err = 'Could not reach server';
     }

@@ -4,6 +4,7 @@
   import { renderMarkdown } from '$lib/md.js';
   import BadgeCheck from '@lucide/svelte/icons/badge-check';
   import Code from '@lucide/svelte/icons/code';
+  import GitBranch from '@lucide/svelte/icons/git-branch';
   import Pencil from '@lucide/svelte/icons/pencil';
   import X from '@lucide/svelte/icons/x';
 
@@ -84,6 +85,8 @@
                   <span class="global-role-badge" title="Verified"><BadgeCheck size={16} /></span>
                 {:else if role === 'developer'}
                   <span class="global-role-badge" title="Developer"><Code size={16} /></span>
+                {:else if role === 'contributor'}
+                  <span class="global-role-badge" title="Contributor"><GitBranch size={16} /></span>
                 {:else if role === 'glee'}
                   <span class="global-role-badge" title="Glee"><img src="/global_roles/glee.png" alt="Glee" width="16" height="16" /></span>
                 {/if}

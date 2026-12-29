@@ -30,6 +30,11 @@
 .policy-banner p {
   margin: 0;
 }
+.banner-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
 .app-layout.resizing {
   cursor: col-resize;
   user-select: none;
