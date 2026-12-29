@@ -64,8 +64,8 @@ pnpm tauri:dev    # Start the desktop app with the Vite dev server
 pnpm tauri:build  # Build desktop installers for the current platform
 ```
 
-The desktop client connects to `http://localhost:9070` by default. For a remote
-server, set `PUBLIC_API_URL` and optionally `PUBLIC_WS_URL` in the client `.env`
+Built desktop and mobile apps connect to `https://api.hymenia.com` by default.
+`pnpm tauri:dev` uses `http://localhost:9070` instead. For another server, set `PUBLIC_API_URL` and optionally `PUBLIC_WS_URL` in the client `.env`
 before building. Those public URLs are included in the desktop app at build time.
 
 ## Mobile apps
