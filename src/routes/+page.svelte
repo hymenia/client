@@ -8,6 +8,7 @@
       editDmMessage,
       editMessage,
       fetchChats,
+      fetchMembers,
       fetchMessages,
       fetchSpaces,
       logout as logoutRequest,
@@ -31,6 +32,7 @@
   import HomePage from '$lib/components/HomePage.svelte';
   import InviteDialog from '$lib/components/InviteDialog.svelte';
   import MemberList from '$lib/components/MemberList.svelte';
+  import DefaultServerBanner from '$lib/components/DefaultServerBanner.svelte';
   import PolicyBanner from '$lib/components/PolicyBanner.svelte';
   import ProfileDialog from '$lib/components/ProfileDialog.svelte';
   import ReportDialog from '$lib/components/ReportDialog.svelte';
@@ -175,6 +177,13 @@
     showProfile = true;
   }
 
+  async function joinSpace(code) {
+    const data = await acceptInvite($auth.token, code);
+    await loadSpaces();
+    if (data.spaceId) selectSpace(data.spaceId);
+    return data;
+  }
+
   async function joinViaCode() {
     joinErr = '';
     joinSuccess = '';
@@ -188,13 +197,11 @@
     const code = raw.includes('/invite/') ? raw.split('/invite/').pop().split(/[?#]/)[0] : raw;
 
     try {
-      const data = await acceptInvite($auth.token, code);
+      const data = await joinSpace(code);
       joinCode = '';
-      await loadSpaces();
       // the server only returns the space id, so the name comes from the refreshed list
       const name = $spacesStore.find((space) => space.id === data.spaceId)?.name ?? 'the space';
       joinSuccess = data.alreadyMember ? `You're already in ${name}` : `Joined ${name}!`;
-      if (data.spaceId) selectSpace(data.spaceId);
     } catch (e) {
       joinErr = e.message;
     }
@@ -784,27 +791,23 @@
   // load the member list whenever the selected space changes
   $effect(() => {
     const id = selectedSpaceId;
-    if (!id || !$auth.token) {
-      members = [];
-      return;
-    }
-    membersLoading = true;
+    members = [];
     membersErr = '';
-    fetch(`${API_BASE}/spaces/${id}/members`, {
-      headers: { Authorization: `Bearer ${$auth.token}` }
-    })
-      .then(async (r) => {
-        const data = await r.json().catch(() => []);
-        if (!r.ok) throw new Error(data.error || 'Could not load members');
-        members = data;
+    if (!id || !$auth.token) return;
+
+    let stale = false;
+    membersLoading = true;
+    fetchMembers($auth.token, id)
+      .then((list) => {
+        if (!stale) members = list;
       })
       .catch((e) => {
-        membersErr = e.message;
-        members = [];
+        if (!stale) membersErr = e.message;
       })
       .finally(() => {
-        membersLoading = false;
+        if (!stale) membersLoading = false;
       });
+    return () => (stale = true);
   });
 </script>
 
@@ -812,6 +815,7 @@
 
 {#if $auth.token}
   <PolicyBanner onOpenSettings={openSettings} />
+  <DefaultServerBanner onJoin={joinSpace} />
   <div class="app-layout" class:resizing={columns.resizing} data-mobile-view={mobileView}>
     <SpaceList
       width={columns.spacesWidth}
