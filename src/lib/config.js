@@ -4,12 +4,12 @@ const port = import.meta.env.PUBLIC_API_PORT || '9070';
 const isTauri = typeof window !== 'undefined'
   && (window.location.protocol === 'tauri:' || window.location.hostname === 'tauri.localhost');
 const localApiHost = typeof window !== 'undefined'
-  ? `${isTauri ? 'http:' : window.location.protocol}//${isTauri ? 'localhost' : window.location.hostname}:${port}`
+  ? `${window.location.protocol}//${window.location.hostname}:${port}`
   : `http://localhost:${port}`;
 
 export const DEFAULT_API_HOST = PUBLIC_API_URL
   ? new URL(PUBLIC_API_URL).origin
-  : localApiHost;
+  : isTauri ? 'https://api.hymenia.com' : localApiHost;
 
 let savedApiHost = null;
 if (typeof window !== 'undefined') {
