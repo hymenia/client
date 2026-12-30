@@ -43,7 +43,7 @@
       const res = await fetch(`${API_BASE}/apps`, {
         headers: { Authorization: `Bearer ${$auth.token}` }
       });
-      if (res.ok) apps = await res.json();
+      if (res.ok) apps = (await res.json()).apps;
     } catch (e) {
       console.error('failed to load apps', e);
     }

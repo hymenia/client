@@ -125,10 +125,9 @@ import UserPlus from '@lucide/svelte/icons/user-plus';
     addAppErr = '';
     addAppSuccess = '';
     try {
-      const res = await fetch(`${API_BASE}/spaces/${spaceId}/members`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', Authorization: `Bearer ${$auth.token}` },
-        body: JSON.stringify({ username: app.username, role: 'member' })
+      const res = await fetch(`${API_BASE}/apps/${app.id}/spaces/${spaceId}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${$auth.token}` }
       });
       const data = await res.json();
       if (!res.ok) {
