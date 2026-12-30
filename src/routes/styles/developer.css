@@ -4,6 +4,13 @@
   margin-top: -8px;
   margin-bottom: 20px;
 }
+.developer-panel > p.err {
+  color: var(--danger);
+  margin-top: 0;
+}
+.webhook-settings {
+  margin-top: 28px;
+}
 .app-list {
   display: flex;
   flex-direction: column;

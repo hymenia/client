@@ -1,5 +1,6 @@
 <script>
   import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
   import ServerSwitcher from '$lib/components/ServerSwitcher.svelte';
   import { API_BASE } from '$lib/config.js';
   import { auth } from '$lib/stores.js';
@@ -15,9 +16,15 @@
 
   const challengeUrl = `${API_BASE}/auth/altcha/challenge`;
 
+  // back to the invite link they came from, never to another site
+  function nextPage() {
+    const next = $page.url.searchParams.get('redirect') ?? '';
+    return /^\/[\w-][\w/-]*$/.test(next) ? next : '/';
+  }
+
   onMount(() => {
     if ($auth.token) {
-      goto('/');
+      goto(nextPage());
       return;
     }
 
@@ -66,7 +73,7 @@
         },
         token: data.token
       });
-      goto('/');
+      goto(nextPage());
     } catch (e) {
       err = 'Could not reach server';
     }
@@ -106,7 +113,7 @@
         user: { username: data.username, avatarUrl: data.avatarUrl || null },
         token: data.token
       });
-      goto('/');
+      goto(nextPage());
     } catch (e) {
       err = e.name === 'NotAllowedError' ? 'Passkey login was cancelled' : 'Passkey login failed';
     }

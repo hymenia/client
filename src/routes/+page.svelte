@@ -12,6 +12,7 @@
       fetchMessages,
       fetchSpaces,
       logout as logoutRequest,
+      request,
       sendDmMessage,
       sendMessage,
       uploadAttachment,
@@ -169,6 +170,18 @@
 
   function backToChats() {
     mobileView = 'chats';
+  }
+
+  async function removeApp(member) {
+    if (!confirm(`Remove ${member.username} from this space?`)) return;
+    const spaceId = selectedSpaceId;
+    membersErr = '';
+    try {
+      await request(`/apps/${member.id}/spaces/${spaceId}`, { method: 'DELETE', token: $auth.token });
+      if (spaceId === selectedSpaceId) members = members.filter((item) => item.id !== member.id);
+    } catch (e) {
+      membersErr = e.message;
+    }
   }
 
   function openProfile(username) {
@@ -940,6 +953,7 @@
         loading={membersLoading}
         error={membersErr}
         onOpenProfile={(member) => openProfile(member.username)}
+        onRemoveApp={canManageSpace ? removeApp : null}
         onBack={() => (showMembers = false)}
       />
     {/if}

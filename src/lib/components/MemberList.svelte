@@ -2,8 +2,9 @@
   import { API_BASE } from '$lib/config.js';
   import { presenceClass } from '$lib/presence.js';
   import { presenceByActor } from '$lib/stores.js';
+  import X from '@lucide/svelte/icons/x';
 
-  let { width, members = [], loading = false, error = '', onOpenProfile, onBack } = $props();
+  let { width, members = [], loading = false, error = '', onOpenProfile, onRemoveApp = null, onBack } = $props();
 
   const ROLE_ORDER = { owner: 0, admin: 1, member: 2 }; // will have to change latee
 
@@ -32,7 +33,7 @@
 
   <ul class="dm-list">
     {#each sorted as member (member.id)}
-      <li>
+      <li class="member-row">
         <button type="button" class="dm-item" onclick={() => onOpenProfile?.(member)}>
           <img
             src={avatar(member)}
@@ -47,6 +48,11 @@
             <span class="member-tag">{member.role}</span>
           {/if}
         </button>
+        {#if member.is_bot && onRemoveApp}
+          <button type="button" class="member-remove" title="Remove from space" aria-label={`Remove ${member.username} from space`} onclick={() => onRemoveApp(member)}>
+            <X size={14} />
+          </button>
+        {/if}
       </li>
     {:else}
       <li class="dm-empty">{loading ? 'Loading members...' : 'No members'}</li>
