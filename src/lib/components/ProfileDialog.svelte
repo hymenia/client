@@ -68,6 +68,7 @@
           <p class="err">{error}</p>
         </div>
       {:else if profile}
+        <div class="profile-banner"></div>
         <img src={avatarSrc(profile.username)} alt={profile.username} class="profile-avatar" />
         <div class="profile-body">
           <h2 class="profile-display-name">{profile.display_name || profile.username}</h2>
