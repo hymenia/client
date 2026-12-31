@@ -4,6 +4,7 @@
   import Copy from '@lucide/svelte/icons/copy';
   import Plus from '@lucide/svelte/icons/plus';
   import Trash2 from '@lucide/svelte/icons/trash-2';
+  import ConfirmDialog from './ConfirmDialog.svelte';
 
   let spaces = $state([]);
   let chatId = $state('');
@@ -13,6 +14,7 @@
   let copied = $state(false);
   let busy = $state(false);
   let err = $state('');
+  let deleting = $state(null);
 
   const token = $auth.token;
 
@@ -59,7 +61,6 @@
   }
 
   async function remove(webhook) {
-    if (!confirm(`Delete webhook "${webhook.name}"? This cannot be undone.`)) return;
     err = '';
     try {
       await request(`/webhooks/${webhook.id}`, { method: 'DELETE', token });
@@ -125,7 +126,7 @@
       {#each webhooks as webhook (webhook.id)}
         <div class="app-row">
           <span class="app-name">{webhook.name}</span>
-          <button type="button" class="theme-btn delete-btn icon-btn" aria-label={`Delete ${webhook.name}`} onclick={() => remove(webhook)}>
+          <button type="button" class="theme-btn delete-btn icon-btn" aria-label={`Delete ${webhook.name}`} onclick={() => (deleting = webhook)}>
             <Trash2 size={14} />
           </button>
         </div>
@@ -135,3 +136,14 @@
     </div>
   {/if}
 </div>
+
+{#if deleting}
+  {@const webhook = deleting}
+  <ConfirmDialog
+    title={`Delete ${webhook.name}?`}
+    text="Its URL will stop working. This can't be undone."
+    button="Delete"
+    onConfirm={() => remove(webhook)}
+    onClose={() => (deleting = null)}
+  />
+{/if}

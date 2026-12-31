@@ -1,6 +1,7 @@
 <script>
   import { goto } from '$app/navigation';
   import { API_BASE } from '$lib/config.js';
+  import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import { auth } from '$lib/stores.js';
   import Search from '@lucide/svelte/icons/search';
   import { onMount } from 'svelte';
@@ -15,6 +16,7 @@
   let loading = $state(false);
   let error = $state('');
   let busyUserId = $state(null);
+  let deleting = $state(null);
 
   function hasRole(user, role) {
     return (user.global_roles || []).includes(role);
@@ -118,12 +120,7 @@
   async function deleteUser(user) {
     if (busyUserId) return;
     const self = user.id === $auth.user?.id;
-    const label = user.display_name || user.username;
     const kind = user.is_bot ? 'app' : 'user';
-    const prompt = self
-      ? `Delete your own account ${label} (@${user.username})? You will be signed out and this cannot be undone.`
-      : `Delete ${kind} ${label} (@${user.username})? This cannot be undone.`;
-    if (!confirm(prompt)) return;
 
     busyUserId = user.id;
     error = '';
@@ -254,7 +251,7 @@
               <button
                 type="button"
                 class="theme-btn delete-btn"
-                onclick={() => deleteUser(user)}
+                onclick={() => (deleting = user)}
                 disabled={busyUserId === user.id}
                 title={user.id === $auth.user?.id ? 'This will delete your account and sign you out' : null}
               >
@@ -292,3 +289,15 @@
     {/if}
   {/if}
 </div>
+
+{#if deleting}
+  {@const user = deleting}
+  {@const self = user.id === $auth.user?.id}
+  <ConfirmDialog
+    title={self ? 'Delete your own account?' : `Delete ${user.is_bot ? 'app' : 'user'} @${user.username}?`}
+    text={self ? "You will be signed out. This can't be undone." : "This can't be undone."}
+    button="Delete"
+    onConfirm={() => deleteUser(user)}
+    onClose={() => (deleting = null)}
+  />
+{/if}

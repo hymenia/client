@@ -7,11 +7,13 @@
   import Plus from '@lucide/svelte/icons/plus';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Trash2 from '@lucide/svelte/icons/trash-2';
+  import ConfirmDialog from './ConfirmDialog.svelte';
   import WebhookSettings from './WebhookSettings.svelte';
 
   let apps = $state([]);
   let newAppName = $state('');
   let appErr = $state('');
+  let deleting = $state(null);
   let creatingApp = $state(false);
   let newAppToken = $state(null);
   let appTokenCopied = $state(false);
@@ -82,7 +84,6 @@
   }
 
   async function deleteApp(app) {
-    if (!confirm(`Delete app "${app.username}"? This can't be undone.`)) return;
     try {
       await fetch(`${API_BASE}/apps/${app.id}`, {
         method: 'DELETE',
@@ -209,7 +210,7 @@
         <button type="button" class="theme-btn" onclick={() => regenerateAppToken(app)}>
           <RefreshCw size={14} /> Regenerate token
         </button>
-        <button type="button" class="theme-btn delete-btn icon-btn" onclick={() => deleteApp(app)}>
+        <button type="button" class="theme-btn delete-btn icon-btn" aria-label={`Delete ${app.username}`} onclick={() => (deleting = app)}>
           <Trash2 size={14} />
         </button>
       </div>
@@ -248,3 +249,14 @@
 </div>
 
 <WebhookSettings />
+
+{#if deleting}
+  {@const app = deleting}
+  <ConfirmDialog
+    title={`Delete ${app.username}?`}
+    text="This can't be undone."
+    button="Delete"
+    onConfirm={() => deleteApp(app)}
+    onClose={() => (deleting = null)}
+  />
+{/if}

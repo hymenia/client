@@ -13,6 +13,7 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Upload from '@lucide/svelte/icons/upload';
   import { onMount } from 'svelte';
+  import ConfirmDialog from '../ConfirmDialog.svelte';
   import EmailSettings from '../EmailSettings.svelte';
   import PasskeySettings from '../PasskeySettings.svelte';
 
@@ -34,6 +35,7 @@
 
   let deletePassword = $state('');
   let deleteErr = $state('');
+  let confirmingDelete = $state(false);
 
   onMount(() => {
     profileDisplayName = $auth.user?.display_name || '';
@@ -88,15 +90,16 @@
     confirmNewPassword = '';
   }
 
-  async function handleDeleteAccount() {
+  function askDeleteAccount() {
     deleteErr = '';
     if (!deletePassword) {
       deleteErr = 'Password confirmation is required';
       return;
     }
-    if (!confirm('Are you absolutely sure you want to continue? This can\'t be undone ')) {
-      return;
-    }
+    confirmingDelete = true;
+  }
+
+  async function handleDeleteAccount() {
     const result = await deleteAccountRequest($auth.token, deletePassword);
     if (!result.ok) {
       deleteErr = result.error;
@@ -206,7 +209,7 @@
   <div class="setting-block danger-block">
     <h3>Delete account</h3>
     <p class="warn-text">Permanently deletes your account, messages, and associated passkeys. This cannot be undone.</p>
-    <form onsubmit={(e) => { e.preventDefault(); handleDeleteAccount(); }}>
+    <form onsubmit={(e) => { e.preventDefault(); askDeleteAccount(); }}>
       <div class="form-group">
         <label for="del-pass">Confirm with your password</label>
         <input id="del-pass" type="password" bind:value={deletePassword} placeholder="Enter your password" />
@@ -218,3 +221,13 @@
     </form>
   </div>
 </div>
+
+{#if confirmingDelete}
+  <ConfirmDialog
+    title="Delete your account?"
+    text="Are you absolutely sure you want to continue? This can't be undone."
+    button="Delete account"
+    onConfirm={handleDeleteAccount}
+    onClose={() => (confirmingDelete = false)}
+  />
+{/if}
