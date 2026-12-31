@@ -36,6 +36,8 @@
   import DefaultServerBanner from '$lib/components/DefaultServerBanner.svelte';
   import PolicyBanner from '$lib/components/PolicyBanner.svelte';
   import ProfileDialog from '$lib/components/ProfileDialog.svelte';
+  import SpaceSettingsModal from '$lib/components/SpaceSettingsModal.svelte';
+  import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import ReportDialog from '$lib/components/ReportDialog.svelte';
   import SettingsModal from '$lib/components/SettingsModal.svelte';
   import SpaceList from '$lib/components/SpaceList.svelte';
@@ -78,6 +80,7 @@
   import AppWindow from '@lucide/svelte/icons/app-window';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import SettingsIcon from '@lucide/svelte/icons/settings';
+  import Shield from '@lucide/svelte/icons/shield';
   import UserPlus from '@lucide/svelte/icons/user-plus';
   import { onMount, tick } from 'svelte';
 
@@ -97,6 +100,7 @@
   let spaceSelectionRequest = 0;
   let chatSelectionRequest = 0;
   let reporting = $state(null);
+  let removing = $state(null);
   let olderMessagesRequest = 0;
   let unreadCounts = $state({});
   let newSpaceName = $state('');
@@ -112,10 +116,9 @@
 
   let avatarVersion = $state(0);
 
-  let selectedSpaceRole = $derived(
-    $spacesStore.find((s) => s.id === selectedSpaceId)?.role || null
-  );
-  let canManageSpace = $derived(selectedSpaceRole === 'owner' || selectedSpaceRole === 'admin');
+  let showSpaceSettings = $state(false);
+  let selectedSpace = $derived($spacesStore.find((s) => s.id === selectedSpaceId));
+  const can = (permission) => selectedSpace?.permissions?.includes(permission) ?? false;
   let instanceAdmin = $derived($auth.user?.global_roles?.includes('admin') ?? false);
 
   let replyingTo = $state(null);
@@ -172,16 +175,36 @@
     mobileView = 'chats';
   }
 
-  async function removeApp(member) {
-    if (!confirm(`Remove ${member.username} from this space?`)) return;
-    const spaceId = selectedSpaceId;
+  async function removeMember({ member, ban, spaceId }) {
     membersErr = '';
     try {
-      await request(`/apps/${member.id}/spaces/${spaceId}`, { method: 'DELETE', token: $auth.token });
+      await request(`/members/${spaceId}/${ban ? 'bans/' : ''}${member.id}`, { method: ban ? 'PUT' : 'DELETE', token: $auth.token });
       if (spaceId === selectedSpaceId) members = members.filter((item) => item.id !== member.id);
     } catch (e) {
       membersErr = e.message;
     }
+  }
+
+  // someone kicked or banned us
+  function handleSpaceRemoved(spaceId) {
+    spacesStore.update((spaces) => spaces.filter((space) => space.id !== spaceId));
+    if (selectedSpaceId !== spaceId) return;
+
+    if ($chatsStore.some((chat) => chat.id === voiceChatId)) voiceBar?.leave();
+    showInvite = false;
+    showSpaceSettings = false;
+    removing = null;
+    mobileView = 'spaces';
+    if ($spacesStore.length > 0) {
+      selectSpace($spacesStore[0].id);
+      return;
+    }
+    spaceSelectionRequest += 1;
+    chatSelectionRequest += 1;
+    selectedSpaceId = null;
+    selectedChatId = null;
+    chatsStore.set([]);
+    msgs.set([]);
   }
 
   function openProfile(username) {
@@ -603,6 +626,7 @@
       onOpen: () => joinTextChatRooms($chatsStore, selectedChatId),
       onPresenceSnapshot: applyPresenceSnapshot,
       onPresenceUpdate: applyPresenceUpdate,
+      onSpaceRemoved: handleSpaceRemoved,
       onDisconnect: markSelfOffline,
       onError: (err) => {
         chatError = err;
@@ -871,7 +895,7 @@
         {selectedChatId}
         {voiceChatId}
         {unreadCounts}
-        {canManageSpace}
+        canCreateChats={can('channels.create')}
         spaceSelected={!!selectedSpaceId}
         {createErr}
         onChatClick={handleChatClick}
@@ -898,8 +922,11 @@
           {/if}
         </div>
         <div class="bar-actions">
-          {#if canManageSpace}
+          {#if can('invites.create')}
             <button type="button" class="theme-btn" onclick={() => showInvite = true}><UserPlus size={16} /> Invite</button>
+          {/if}
+          {#if can('roles.manage') || can('members.manage_roles') || can('members.ban')}
+            <button type="button" class="theme-btn" onclick={() => showSpaceSettings = true}><Shield size={16} /> Manage</button>
           {/if}
           {#if instanceAdmin}
             <button type="button" class="theme-btn" onclick={() => showAdmin = true}><AppWindow size={16} /> Admin</button>
@@ -934,7 +961,7 @@
         onLoadOlder={loadOlder}
         onProfileClick={openProfile}
         currentUsername={$auth.user?.username}
-        canDeleteAny={canManageSpace}
+        canDeleteAny={can('messages.delete')}
         onDelete={deleteChatMessage}
         onEdit={editChatMessage}
         canReply={!selectedIsDm}
@@ -953,16 +980,31 @@
         loading={membersLoading}
         error={membersErr}
         onOpenProfile={(member) => openProfile(member.username)}
-        onRemoveApp={canManageSpace ? removeApp : null}
+        currentUsername={$auth.user?.username}
+        onKick={can('members.kick') ? (member) => (removing = { member, ban: false, spaceId: selectedSpaceId }) : null}
+        onBan={can('members.ban') ? (member) => (removing = { member, ban: true, spaceId: selectedSpaceId }) : null}
         onBack={() => (showMembers = false)}
       />
     {/if}
   </div>
 
-  <InviteDialog bind:show={showInvite} spaceId={selectedSpaceId} spaceRole={selectedSpaceRole} />
+  <InviteDialog bind:show={showInvite} spaceId={selectedSpaceId} />
+  {#if showSpaceSettings && selectedSpace}
+    <SpaceSettingsModal space={selectedSpace} {members} onClose={() => (showSpaceSettings = false)} />
+  {/if}
   <AdminPanel bind:show={showAdmin} />
   <ProfileDialog bind:show={showProfile} username={profileUsername} {avatarVersion} onEditProfile={editOwnProfile} />
 
+  {#if removing}
+    {@const target = removing}
+    <ConfirmDialog
+      title={`${target.ban ? 'Ban' : 'Kick'} ${target.member.username}?`}
+      text={target.ban ? "They can't come back until someone unbans them." : 'They can come back with an invite.'}
+      button={target.ban ? 'Ban' : 'Kick'}
+      onConfirm={() => removeMember(target)}
+      onClose={() => (removing = null)}
+    />
+  {/if}
   {#if reporting}
     <ReportDialog
       targetType={reporting.type}

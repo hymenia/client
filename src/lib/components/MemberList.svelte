@@ -2,9 +2,10 @@
   import { API_BASE } from '$lib/config.js';
   import { presenceClass } from '$lib/presence.js';
   import { presenceByActor } from '$lib/stores.js';
-  import X from '@lucide/svelte/icons/x';
+  import Ban from '@lucide/svelte/icons/ban';
+  import UserMinus from '@lucide/svelte/icons/user-minus';
 
-  let { width, members = [], loading = false, error = '', onOpenProfile, onRemoveApp = null, onBack } = $props();
+  let { width, members = [], loading = false, error = '', onOpenProfile, currentUsername, onKick = null, onBan = null, onBack } = $props();
 
   const ROLE_ORDER = { owner: 0, admin: 1, member: 2 }; // will have to change latee
 
@@ -48,10 +49,17 @@
             <span class="member-tag">{member.role}</span>
           {/if}
         </button>
-        {#if member.is_bot && onRemoveApp}
-          <button type="button" class="member-remove" title="Remove from space" aria-label={`Remove ${member.username} from space`} onclick={() => onRemoveApp(member)}>
-            <X size={14} />
-          </button>
+        {#if member.role !== 'owner' && member.username !== currentUsername}
+          {#if onKick}
+            <button type="button" class="member-remove" title="Kick" aria-label={`Kick ${member.username}`} onclick={() => onKick(member)}>
+              <UserMinus size={14} />
+            </button>
+          {/if}
+          {#if onBan}
+            <button type="button" class="member-remove" title="Ban" aria-label={`Ban ${member.username}`} onclick={() => onBan(member)}>
+              <Ban size={14} />
+            </button>
+          {/if}
         {/if}
       </li>
     {:else}

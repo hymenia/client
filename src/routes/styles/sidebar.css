@@ -263,6 +263,15 @@
     color: var(--text-muted);
     cursor: pointer;
   }
+  @media (hover: hover) {
+    .member-remove {
+      display: none;
+    }
+    .member-row:hover .member-remove,
+    .member-row:focus-within .member-remove {
+      display: flex;
+    }
+  }
   .member-remove:hover {
     color: var(--danger);
   }

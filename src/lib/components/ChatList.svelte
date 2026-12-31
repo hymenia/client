@@ -11,7 +11,7 @@
     selectedChatId = null,
     voiceChatId = null,
     unreadCounts = {},
-    canManageSpace = false,
+    canCreateChats = false,
     spaceSelected = false,
     createErr = '',
     onChatClick,
@@ -28,7 +28,7 @@
   <button type="button" class="mobile-back-btn" onclick={onBack}>
     <ArrowLeft size={18} />
   </button>
-  {#if canManageSpace}
+  {#if canCreateChats}
     <button type="button" class="chat-item chat-item-new" disabled={!spaceSelected} onclick={() => (showNewChat = true)}>
       <Plus size={16} />
       <span>New chat</span>

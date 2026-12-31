@@ -24,7 +24,7 @@ export function closeSocket() {
   }
 }
 
-export function connectChatSocket(token, { onOpen, onMessage, onPresenceSnapshot, onPresenceUpdate, onDisconnect }) {
+export function connectChatSocket(token, { onOpen, onMessage, onPresenceSnapshot, onPresenceUpdate, onSpaceRemoved, onDisconnect }) {
   if (!token) {
     closeSocket();
     return () => {};
@@ -60,6 +60,8 @@ export function connectChatSocket(token, { onOpen, onMessage, onPresenceSnapshot
           onPresenceSnapshot?.(data.data);
         } else if (data?.type === 'presence.updated' && data.data) {
           onPresenceUpdate?.(data.data);
+        } else if (data?.type === 'space.removed' && data.data) {
+          onSpaceRemoved?.(data.data.spaceId);
         } else if (typeof data?.type === 'string' && data.type.startsWith('message.') && data.data) {
           onMessage?.({ ...data.data, event: data.type });
         } else if (data?.event === 'message_deleted' || (data && data.sender && (data.content || data.attachments?.length))) {
